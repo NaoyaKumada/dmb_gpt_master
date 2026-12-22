@@ -1,0 +1,3750 @@
+<!DOCTYPE html>
+<html lang="ja" class="h-full bg-slate-900 text-slate-100">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>公務員試験対策 数的推理・判断推理 模試・総合演習アプリ</title>
+ 
+<!-- Tailwind CSS -->
+ <script src="https://cdn.tailwindcss.com"></script>
+ 
+<!-- KaTeX for Math Rendering -->
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+ <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+ <!-- PDF.js for PDF Text Extraction & Page Rendering -->
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+ 
+<!-- FontAwesome Icons -->
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+ <style>
+ ::-webkit-scrollbar { width: 8px; height: 8px; }
+ ::-webkit-scrollbar-track { background: #0f172a; }
+ ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+ ::-webkit-scrollbar-thumb:hover { background: #475569; }
+ .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+ canvas.scratch-pad { touch-action: none; cursor: crosshair; }
+ canvas.crop-canvas { touch-action: none; cursor: crosshair; }
+ </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+ <!-- Top Navigation Header -->
+ <header class="bg-slate-800/90 backdrop-blur border-b border-slate-700 sticky top-0 z-40">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div class="flex items-center justify-between h-16">
+ <div class="flex items-center space-x-3">
+ <div class="bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+ <i class="fa-solid fa-brain text-xl text-white"></i>
+ </div>
+ <div>
+ <h1 class="font-bold text-base sm:text-lg text-white leading-tight">
+ 数的推理・判断推理 総合演習
+ <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">模試・note解説URL対応版</span>
+ </h1>
+ </div>
+ </div>
+
+ <!-- Navigation Tabs -->
+ <nav class="flex space-x-1 sm:space-x-2 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60">
+ <button id="tab-student-btn" onclick="switchTab('student-view')" class="tab-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow">
+ <i class="fa-solid fa-pen-to-square"></i>
+ <span>演習・模試</span>
+ </button>
+ <button id="tab-analytics-btn" onclick="switchTab('analytics-view')" class="tab-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center space-x-2">
+ <i class="fa-solid fa-chart-pie"></i>
+ <span>弱点・つまずき分析</span>
+ </button>
+ <button id="tab-admin-btn" onclick="switchTab('admin-view')" class="tab-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center space-x-2">
+ <i class="fa-solid fa-wand-magic-sparkles"></i>
+ <span>管理・模試設定</span>
+ </button>
+ </nav>
+ </div>
+ </div>
+ </header>
+
+ <!-- Main Content Area -->
+ <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+ <!-- VIEW 1: STUDENT EXERCISE VIEW -->
+ <section id="student-view" class="view-section space-y-6">
+ 
+ <!-- Config Panel -->
+ <div id="quiz-setup-card" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+ <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+ <div>
+ <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+ <i class="fa-solid fa-sliders text-indigo-400"></i>
+ <span>模試の選択と開始</span>
+ </h2>
+ <p class="text-xs text-slate-400 mt-0.5">公務員試験の数的推理・判断推理の模試を選択して開始してください（全10問・制限時間30分）</p>
+ </div>
+ <button onclick="startQuiz()" class="w-full md:w-auto px-6 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center space-x-2">
+ <i class="fa-solid fa-play"></i>
+ <span>模試を開始する</span>
+ </button>
+ </div>
+
+ <!-- 模試の回選択 -->
+ <div id="mock-exam-config-box" class="bg-cyan-950/30 border border-cyan-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <div>
+ <div class="text-xs font-bold text-cyan-300 flex items-center space-x-1.5">
+ <i class="fa-solid fa-stopwatch"></i>
+ <span>受験する模試の回を選択（全10問・制限時間30分）</span>
+ </div>
+ <p class="text-[11px] text-slate-400 mt-0.5">事前アンケート（任意・スキップ可）に回答後、「模試開始」を押した時点から計測が始まります。</p>
+ </div>
+ <select id="mock-exam-id-select" class="w-full sm:w-64 bg-slate-900 border border-cyan-500/50 text-slate-100 text-xs rounded-lg p-2.5 font-semibold focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+ <option value="mock_01">第1回 模試 (mock_01)</option>
+ </select>
+ </div>
+
+ <!-- 仕様書 01: 開始画面の注意書き -->
+ <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3.5 text-[11px] text-slate-300 leading-relaxed flex items-start space-x-2">
+ <i class="fa-solid fa-circle-info text-cyan-400 mt-0.5 shrink-0"></i>
+ <div>
+ <strong class="text-slate-100">受験履歴の保存について：</strong>
+ 受験履歴はお使いの端末・ブラウザに保存されます。別の端末やブラウザには引き継がれません。ブラウザの保存データを削除すると履歴も消去されます。
+ </div>
+ </div>
+ </div>
+
+ <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 border-t border-slate-700">
+ <button type="button" onclick="startMockExamNow(true)" class="w-full sm:w-auto px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl transition-all">
+ スキップして模試開始
+ </button>
+ <button type="button" onclick="startMockExamNow(false)" class="w-full sm:w-auto px-7 py-2.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-600 hover:to-indigo-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center space-x-2">
+ <i class="fa-solid fa-play"></i>
+ <span>回答して模試開始</span>
+ </button>
+ </div>
+ </div>
+
+ <!-- 演習・模試 解答中カード -->
+ <div id="quiz-active-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+ <!-- 上部ステータスバー -->
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+ <div class="flex items-center flex-wrap gap-2">
+ <span id="quiz-progress-badge" class="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold">第 1 問 / 10</span>
+ <span id="quiz-subject-badge" class="px-2.5 py-1 bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold">数的推理</span>
+ <span id="quiz-unit-badge" class="px-2.5 py-1 bg-slate-900 text-slate-300 border border-slate-700 rounded-lg text-xs">単元</span>
+ <span id="quiz-tag-badge" class="hidden px-2.5 py-1 bg-cyan-950 text-cyan-300 border border-cyan-700/50 rounded-lg text-xs">タグ</span>
+ <span id="quiz-diff-badge" class="text-amber-400 text-xs font-bold">★1</span>
+ </div>
+ <div class="flex items-center space-x-2">
+ <div id="quiz-timer-badge" class="hidden px-3 py-1 bg-slate-900 text-cyan-300 border border-cyan-500/60 rounded-lg text-xs font-mono font-bold">
+ <span id="quiz-timer-label">残り </span><span id="quiz-timer-text">30:00</span>
+ </div>
+ <button type="button" onclick="toggleScratchpad()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-indigo-200 rounded-lg text-xs font-semibold flex items-center space-x-1.5">
+ <i class="fa-solid fa-pen"></i><span>手書きメモ</span>
+ </button>
+ <button type="button" onclick="abortQuiz()" class="px-3 py-1.5 bg-slate-900 hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-slate-700 rounded-lg text-xs">中断</button>
+ </div>
+ </div>
+
+ <!-- 模試用：問題一覧ナビゲーション -->
+ <div id="mock-question-nav-panel" class="hidden bg-slate-900/80 border border-slate-700/80 rounded-xl p-3 space-y-2">
+ <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+ <span class="font-bold text-slate-200"><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i>問題一覧（自由に移動できます）</span>
+ <div class="flex items-center space-x-3">
+ <span><span class="inline-block w-2.5 h-2.5 rounded bg-emerald-600 mr-1"></span>解答済み</span>
+ <span><span class="inline-block w-2.5 h-2.5 rounded bg-amber-600 mr-1"></span>未解答</span>
+ <span><span class="inline-block w-2.5 h-2.5 rounded bg-slate-700 mr-1"></span>未着手</span>
+ <span><i class="fa-solid fa-flag text-rose-300 mr-1"></span>あとで解く</span>
+ </div>
+ </div>
+ <div id="mock-nav-buttons" class="flex flex-wrap gap-1.5"></div>
+ </div>
+
+ <!-- 問題文と図形 -->
+ <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-5 space-y-4">
+ <div id="question-text" class="text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-wrap"></div>
+ <div id="question-figure-box" class="hidden flex justify-center bg-white rounded-xl p-3 shadow">
+ <img id="question-figure-img" src="" alt="問題図形" class="max-h-72 max-w-full object-contain">
+ </div>
+ </div>
+
+ <!-- 手書き計算メモパッド -->
+ <div id="scratchpad-wrapper" class="hidden bg-slate-950 border border-indigo-500/40 rounded-xl p-3 space-y-2">
+ <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+ <span class="font-bold text-indigo-300"><i class="fa-solid fa-signature mr-1"></i>手書き途中式メモ <span id="scratchpad-q-label" class="text-slate-400 font-normal">(第1問)</span></span>
+ <div class="flex items-center space-x-2">
+ <button type="button" id="scratch-pen-btn" onclick="setScratchMode('pen')" class="px-2.5 py-1 bg-indigo-600 text-white rounded text-[11px] font-medium">ペン</button>
+ <button type="button" id="scratch-eraser-btn" onclick="setScratchMode('eraser')" class="px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-[11px] font-medium">消しゴム</button>
+ <div id="eraser-size-control" class="hidden items-center space-x-1">
+ <input type="range" min="8" max="60" value="24" oninput="updateEraserSize(this.value)" class="w-16">
+ <span id="scratch-eraser-size-label" class="text-[10px] text-slate-400">24px</span>
+ </div>
+ <button type="button" onclick="clearScratchpad()" class="px-2.5 py-1 bg-slate-800 hover:bg-rose-900/60 text-slate-300 rounded text-[11px]">全消去</button>
+ </div>
+ </div>
+ <div class="relative bg-slate-900 rounded-lg border border-slate-800 overflow-hidden">
+ <canvas id="scratch-canvas" class="scratch-pad w-full h-56 block"></canvas>
+ <div id="eraser-cursor-ring" class="hidden fixed pointer-events-none border-2 border-rose-400 rounded-full -translate-x-1/2 -translate-y-1/2 z-50"></div>
+ </div>
+ </div>
+
+ <!-- 思考ステップ（通常モード用） -->
+ <div id="thinking-process-box" class="hidden bg-amber-950/30 border border-amber-500/40 rounded-xl p-4 space-y-3">
+ <div class="text-xs font-bold text-amber-300">STEP 1: 最初の一手（解法方針）を選んでください</div>
+ <div id="thinking-options-container" class="space-y-2"></div>
+ <div id="thinking-instant-feedback" class="hidden text-xs"></div>
+ </div>
+
+ <!-- 選択肢 -->
+ <div class="space-y-2.5">
+ <div id="final-answer-label" class="hidden text-xs font-bold text-indigo-300">STEP 2: 最終解答を選んでください</div>
+ <div id="options-container" class="space-y-2.5"></div>
+ </div>
+
+ <!-- 模試用アクションバー -->
+ <div id="mock-action-bar" class="hidden flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700">
+ <div class="flex items-center space-x-2">
+ <button type="button" id="mock-prev-btn" onclick="navigateMockQuestion(currentQuestionIdx - 1)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 text-xs font-semibold rounded-xl">
+ <i class="fa-solid fa-chevron-left mr-1"></i>前の問題
+ </button>
+ <button type="button" onclick="deferMockQuestion()" class="px-4 py-2 bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow flex items-center space-x-1.5">
+ <i class="fa-solid fa-flag"></i><span>あとで解く</span>
+ </button>
+ <button type="button" id="mock-next-btn" onclick="navigateMockQuestion(currentQuestionIdx + 1)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 text-xs font-semibold rounded-xl">
+ 次の問題<i class="fa-solid fa-chevron-right ml-1"></i>
+ </button>
+ </div>
+ <button type="button" onclick="confirmSubmitMockExam()" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg flex items-center space-x-2">
+ <i class="fa-solid fa-paper-plane"></i><span>提出する</span>
+ </button>
+ </div>
+
+ <!-- 通常モード用提出バー -->
+ <div id="normal-submit-wrapper" class="flex justify-center pt-2">
+ <button type="button" id="submit-answer-btn" onclick="submitAnswer()" disabled class="w-full sm:w-auto px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow transition-all opacity-40 cursor-not-allowed">解答を確定する</button>
+ </div>
+
+ <!-- 解説ボックス（通常モード用） -->
+ <div id="explanation-box" class="hidden bg-slate-900 border border-indigo-500/40 rounded-xl p-5 space-y-3">
+ <div id="thinking-result-banner" class="hidden"></div>
+ <div id="answer-result-banner" class="font-bold text-base"></div>
+ <div id="explanation-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+ <div id="misconception-diagnosis-box" class="hidden bg-slate-950 p-3 rounded-lg border border-amber-500/30 space-y-2">
+ <div class="text-xs font-bold text-amber-300">つまずき理由を記録（任意）</div>
+ <div class="flex flex-wrap gap-2 text-xs">
+ <button type="button" onclick="recordMisconception('CALC')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded">🧮 計算ミス</button>
+ <button type="button" onclick="recordMisconception('FORMULA')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded">📖 公式欠落</button>
+ <button type="button" onclick="recordMisconception('STRATEGY')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded">🧩 解法方針誤り</button>
+ <button type="button" onclick="recordMisconception('READING')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded">🔍 題意誤認</button>
+ </div>
+ </div>
+ <div class="flex justify-end gap-2 pt-2">
+ <button type="button" id="generate-similar-btn" onclick="generateSimilarQuestionAI()" class="px-4 py-2 bg-cyan-800/70 hover:bg-cyan-700 text-cyan-100 text-xs font-semibold rounded-xl">類題をAI生成</button>
+ <button type="button" onclick="nextQuestion()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl">次の問題へ</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- 結果画面カード -->
+ <div id="quiz-result-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-7 shadow-xl space-y-6">
+ <div class="text-center space-y-2 border-b border-slate-700 pb-5">
+ <span id="result-unit-label" class="px-3 py-1 bg-cyan-950 text-cyan-300 border border-cyan-700/60 rounded-full text-xs font-bold">第1回 模試</span>
+ <span id="result-submit-reason" class="hidden ml-2 px-2.5 py-1 bg-amber-950 text-amber-300 border border-amber-600/50 rounded-full text-[11px] font-semibold"></span>
+ <h2 class="text-2xl font-bold text-white pt-1">採点結果と振り返り</h2>
+ <p class="text-xs text-slate-400">全 <span id="result-question-count-label">10</span> 問</p>
+ </div>
+
+ <div id="result-standard-score-box" class="bg-slate-900/80 border border-slate-700 rounded-xl p-5 space-y-4">
+ <div class="flex flex-wrap items-center justify-around gap-4 text-center">
+ <div>
+ <div class="text-xs text-slate-400">合計点 / 正解数</div>
+ <div class="text-3xl font-bold text-emerald-400"><span id="result-score-val">0</span> <span class="text-base text-slate-400">/ <span id="result-total-val">10</span></span></div>
+ </div>
+ <div>
+ <div class="text-xs text-slate-400">正答率</div>
+ <div class="text-3xl font-bold text-cyan-300"><span id="result-accuracy-pct-val">0</span><span class="text-base">%</span></div>
+ </div>
+ <div id="result-elapsed-time-row">
+ <div class="text-xs text-slate-400">全体の所要時間</div>
+ <div id="result-elapsed-time-label" class="text-2xl font-bold text-indigo-300 font-mono">0分00秒</div>
+ </div>
+ </div>
+ <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+ <div id="result-percentage-fill" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-3 rounded-full transition-all" style="width: 0%"></div>
+ </div>
+ </div>
+
+ <div id="result-thinking-score-box" class="hidden bg-slate-900/80 border border-slate-700 rounded-xl p-5 text-center space-y-2">
+ <div class="text-sm text-amber-300">思考過程得点: <span id="result-thinking-score-val" class="font-bold text-xl">0</span> / <span id="result-thinking-total-val">0</span></div>
+ <div class="text-sm text-emerald-300">最終解答得点: <span id="result-final-thinking-score-val" class="font-bold text-xl">0</span> / <span id="result-final-thinking-total-val">0</span></div>
+ <div id="result-thinking-note" class="text-xs text-slate-400"></div>
+ </div>
+
+ <!-- note解説URLリンクボタン（未設定時・受験中は非表示） -->
+ <div id="mock-note-link-box" class="hidden bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+ <div class="text-xs text-emerald-200">
+ <div class="font-bold text-sm">無料note解説記事が公開されています</div>
+ <p class="text-[11px] text-emerald-300/80">図と途中式で考え方を確認し、類題にチャレンジしましょう。</p>
+ </div>
+ <a id="mock-note-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center justify-center space-x-2">
+ <i class="fa-solid fa-up-right-from-square"></i><span>詳しい解説はこちら</span>
+ </a>
+ </div>
+
+ <!-- 模試レビュー & 事後アンケート -->
+ <div id="mock-review-section" class="hidden space-y-5">
+ <div class="bg-indigo-950/40 border border-indigo-500/40 rounded-xl p-4 text-xs text-indigo-100 leading-relaxed">
+ <span class="font-bold text-indigo-300"><i class="fa-solid fa-lightbulb mr-1"></i>振り返りコメント：</span>
+ <span id="mock-reflection-text"></span>
+ </div>
+
+ <div class="space-y-3">
+ <h3 class="text-sm font-bold text-white flex items-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400"></i><span>全問の結果と時間配分</span></h3>
+ <div id="mock-review-list" class="space-y-3"></div>
+ </div>
+
+ <!-- 事後アンケート -->
+ <div class="bg-slate-900/80 border border-cyan-500/40 rounded-xl p-5 space-y-4 text-xs">
+ <div class="font-bold text-sm text-cyan-300"><i class="fa-solid fa-clipboard-question mr-1"></i>事後アンケート（任意・匿名）</div>
+ <div class="space-y-1.5">
+ <div class="font-semibold text-slate-200">1. 今回の難易度はどうでしたか？</div>
+ <div class="flex flex-wrap gap-3">
+ <label class="flex items-center space-x-1.5 cursor-pointer"><input type="radio" name="post-q1" value="易しい" class="accent-cyan-500"><span>易しい</span></label>
+ <label class="flex items-center space-x-1.5 cursor-pointer"><input type="radio" name="post-q1" value="ちょうどよい" class="accent-cyan-500"><span>ちょうどよい</span></label>
+ <label class="flex items-center space-x-1.5 cursor-pointer"><input type="radio" name="post-q1" value="難しい" class="accent-cyan-500"><span>難しい</span></label>
+ </div>
+ </div>
+ <div class="space-y-1.5">
+ <div class="font-semibold text-slate-200">2. 詳しく解説してほしい問題はどれですか？（複数選択可）</div>
+ <div id="post-q2-checkboxes" class="flex flex-wrap gap-2"></div>
+ </div>
+ <div class="space-y-1.5">
+ <div class="font-semibold text-slate-200">3. 今後扱ってほしい単元はありますか？（自由記入）</div>
+ <textarea id="post-q3-text" rows="2" placeholder="例: 場合の数、旅人算、対応表など" class="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2"></textarea>
+ </div>
+ <div class="flex justify-end">
+ <button type="button" id="save-post-survey-btn" onclick="savePostSurvey()" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl shadow">事後アンケートを送信する</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="text-center space-y-2">
+ <div id="gas-submit-status" class="text-xs"></div>
+ <div id="gas-retry-container" class="hidden">
+ <button type="button" onclick="retrySubmitQuizResultToGas()" class="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-lg">スプレッドシートへ再送信</button>
+ </div>
+ </div>
+
+ <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-slate-700">
+ <button type="button" onclick="downloadCSVResult()" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold rounded-xl flex items-center space-x-1.5">
+ <i class="fa-solid fa-file-csv"></i><span>結果CSVダウンロード</span>
+ </button>
+ <button type="button" onclick="resetQuizView()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center space-x-1.5">
+ <i class="fa-solid fa-rotate-left"></i><span>設定画面に戻る</span>
+ </button>
+ </div>
+ </div>
+ </section>
+
+ <!-- VIEW 2: ANALYTICS VIEW -->
+ <section id="analytics-view" class="view-section hidden space-y-6">
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+ <div class="text-xs text-slate-400">累計解答数</div>
+ <div id="total-answers-cnt" class="text-2xl font-bold text-white mt-1">0 <span class="text-xs font-normal text-slate-400">問</span></div>
+ </div>
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+ <div class="text-xs text-slate-400">全体の正答率</div>
+ <div id="overall-accuracy-pct" class="text-2xl font-bold text-emerald-400 mt-1">0 <span class="text-xs font-normal text-slate-400">%</span></div>
+ </div>
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+ <div class="text-xs text-slate-400">間違い直しリスト</div>
+ <div id="wrong-questions-cnt" class="text-2xl font-bold text-rose-400 mt-1">0 <span class="text-xs font-normal text-slate-400">問</span></div>
+ </div>
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+ <div class="text-xs text-slate-400">最優先の復習単元</div>
+ <div id="weakest-unit-name" class="text-lg font-bold text-amber-300 mt-1 truncate">なし</div>
+ </div>
+ </div>
+
+ <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <div class="flex items-center justify-between">
+ <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-chart-bar text-indigo-400 mr-1.5"></i>単元別 正答率</h3>
+ <button type="button" onclick="clearWrongQuestions()" class="text-[11px] text-rose-300 hover:underline">間違いリストをリセット</button>
+ </div>
+ <div id="unit-performance-list" class="space-y-3 text-xs text-slate-400">まだ解答履歴がありません</div>
+ </div>
+
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-clock-rotate-left text-cyan-400 mr-1.5"></i>この端末・ブラウザの受験履歴</h3>
+ <div id="local-mock-history-list" class="space-y-2 text-xs text-slate-400 max-h-60 overflow-y-auto pr-1">まだ模試の受験履歴がありません</div>
+ </div>
+ </div>
+ </section>
+
+ <!-- VIEW 3: ADMIN & MOCK CONFIG VIEW -->
+ <section id="admin-view" class="view-section hidden space-y-6">
+ <!-- 1. 模試ごとの note解説URL 管理（管理者用） -->
+ <div class="bg-slate-800 border border-cyan-500/50 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+ <div>
+ <h2 class="text-base font-bold text-cyan-300 flex items-center space-x-2">
+ <i class="fa-solid fa-link"></i><span>模試ごとの note解説URL 管理（管理者用）</span>
+ </h2>
+ <p class="text-xs text-slate-400 mt-0.5">登録・変更したURLはGoogleスプレッドシート（模試設定シート）に保存され、アプリを再公開せずに結果画面へ反映されます。</p>
+ </div>
+ <button type="button" onclick="syncMockNoteUrlsFromCloud(true)" class="px-3.5 py-1.5 bg-cyan-800/70 hover:bg-cyan-700 text-cyan-100 text-xs font-semibold rounded-lg border border-cyan-500/50">
+ <i class="fa-solid fa-rotate mr-1"></i>シートから最新取得
+ </button>
+ </div>
+
+ <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">模試ID</label>
+ <input type="text" id="admin-mock-id-input" placeholder="例: mock_01" class="w-full bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2 font-mono">
+ </div>
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">表示名</label>
+ <input type="text" id="admin-mock-title-input" placeholder="例: 第1回 模試" class="w-full bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2">
+ </div>
+ <div class="md:col-span-2">
+ <label class="block text-emerald-300 font-semibold mb-1">note解説URL（空欄にすると結果画面のボタン非表示）</label>
+ <div class="flex gap-2">
+ <input type="url" id="admin-mock-note-url-input" placeholder="https://note.com/..." class="flex-1 bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2">
+ <button type="button" onclick="saveMockNoteUrlAdmin()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shrink-0">保存（シート反映）</button>
+ </div>
+ </div>
+ </div>
+
+ <div id="admin-mock-list" class="space-y-2 pt-2"></div>
+ </div>
+
+ <!-- 2. GAS & Gemini API 同期設定 -->
+ <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <div class="flex items-center justify-between">
+ <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-cloud text-cyan-400 mr-1.5"></i>Google スプレッドシート クラウド同期 (GAS)</h3>
+ <button type="button" onclick="openGasCodeModal()" class="px-3 py-1 bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 border border-cyan-500/40 rounded-lg text-[11px] font-semibold">GASコードを表示</button>
+ </div>
+ <div class="space-y-2 text-xs">
+ <label class="block text-slate-400">GAS Web App URL（自身のデプロイURLを入力可）</label>
+ <div class="flex gap-2">
+ <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-900 border border-slate-700 text-slate-300 rounded-lg p-2 font-mono text-[11px]">
+ <button type="button" onclick="saveGasUrl()" class="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-600 text-white rounded-lg font-semibold shrink-0">URL保存</button>
+ </div>
+ <div id="gas-placeholder-warning" class="hidden text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/40 rounded-lg p-2">
+ <i class="fa-solid fa-triangle-exclamation mr-1"></i>現在デフォルトの仮URLが設定されています。右上の「GASコードを表示」からデプロイし、発行されたWebアプリURLを保存してください。
+ </div>
+ <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+ <span>端末内: <strong id="sync-local-count" class="text-white">0</strong>問 / シート: <strong id="sync-cloud-count" class="text-emerald-300">未取得</strong></span>
+ </div>
+ <div id="sync-mismatch-banner" class="hidden bg-amber-950/50 border border-amber-500/50 rounded-lg p-2 text-[11px] text-amber-200">
+ <span id="sync-mismatch-msg"></span>
+ </div>
+ <div class="flex flex-wrap gap-2 pt-1">
+ <button type="button" onclick="syncQuestionsFromCloud(true)" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold">シートから問題を取得</button>
+ <button type="button" onclick="uploadQuestionsToCloud()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold">現在の問題をシートへ保存</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-robot text-purple-400 mr-1.5"></i>Gemini Vision AI インポート設定</h3>
+ <div class="space-y-2 text-xs">
+ <input type="password" id="gemini-api-key-input" placeholder="Gemini API Key を入力" class="w-full bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2 font-mono">
+ <div class="flex gap-2">
+ <select id="gemini-model-select" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+ <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+ <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+ </select>
+ <button type="button" onclick="fetchAvailableGeminiModels()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg font-semibold">モデル取得</button>
+ <button type="button" onclick="saveGeminiSettings()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold">保存</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- 3. 問題取り込み（PDF / 画像 / JSON） -->
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <div class="flex flex-wrap items-center justify-between gap-2">
+ <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-file-import text-emerald-400 mr-1.5"></i>問題の取り込み（PDF / 画像 / JSON）</h3>
+ <div class="flex flex-wrap gap-2 text-xs">
+ <label class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg cursor-pointer font-semibold">
+ <i class="fa-solid fa-upload mr-1"></i>JSON取り込み
+ <input type="file" accept=".json" onchange="importQuestionsJSON(event)" class="hidden">
+ </label>
+ <button type="button" onclick="exportQuestionsJSON()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg font-semibold">JSON書き出し</button>
+ <button type="button" onclick="openBulkReplaceModal()" class="px-3 py-1.5 bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 rounded-lg font-semibold">単元・タグ一括置換</button>
+ <button type="button" onclick="clearAllQuestions()" class="px-3 py-1.5 bg-rose-900/50 hover:bg-rose-800 text-rose-200 rounded-lg font-semibold">全削除</button>
+ </div>
+ </div>
+
+ <div id="pdf-drop-zone" class="border-2 border-dashed border-slate-600 hover:border-indigo-500 rounded-xl p-6 text-center transition-colors bg-slate-900/50 space-y-2">
+ <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-400"></i>
+ <p class="text-xs text-slate-300">PDFまたは画像ファイルをここにドロップ、または選択</p>
+ <label class="inline-block px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg cursor-pointer">
+ ファイルを選択
+ <input type="file" accept=".pdf,image/*,.json" multiple onchange="handleFileSelect(event)" class="hidden">
+ </label>
+ </div>
+
+ <div id="pdf-image-preview-container" class="hidden space-y-3">
+ <div id="pdf-image-thumbnails" class="flex gap-2 overflow-x-auto pb-1"></div>
+ <div class="flex flex-wrap items-center gap-3 text-xs">
+ <input type="text" id="import-lesson-tag" placeholder="授業連動タグ（例: 第1回模試）" class="bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2">
+ <label class="flex items-center space-x-1.5 text-slate-300"><input type="checkbox" id="auto-crop-figure-check" checked class="accent-cyan-500"><span>図形を自動切り抜き</span></label>
+ <button type="button" onclick="generateQuestionsWithAI()" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg shadow">Gemini Vision で全ページ解析</button>
+ </div>
+ </div>
+
+ <div id="ai-loading-spinner" class="hidden flex items-center space-x-2 text-xs text-purple-300 bg-purple-950/40 p-3 rounded-lg border border-purple-500/40">
+ <i class="fa-solid fa-spinner fa-spin"></i><span id="ai-loading-msg">解析中...</span>
+ </div>
+ </div>
+
+ <!-- 4. 登録済み問題一覧 & フィルター -->
+ <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4">
+ <div class="flex flex-wrap items-center justify-between gap-2">
+ <h3 class="text-sm font-bold text-white">登録済み問題一覧（表示 <span id="admin-question-count">0</span> / 全 <span id="admin-total-question-count">0</span> 問）</h3>
+ <button type="button" onclick="resetAdminFilters()" class="text-xs text-slate-400 hover:text-white underline">絞り込みリセット</button>
+ </div>
+
+ <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+ <div>
+ <label class="block text-xs font-semibold text-slate-300 mb-1">科目絞り込み</label>
+ <select id="admin-filter-subject" onchange="onAdminFilterSubjectChange()" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2">
+ <option value="ALL">すべての科目</option>
+ <option value="数的推理">数的推理</option>
+ <option value="判断推理">判断推理</option>
+ <option value="その他">その他</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-xs font-semibold text-slate-300 mb-1">単元絞り込み</label>
+ <select id="admin-filter-unit" onchange="renderAdminQuestionList()" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2">
+ <option value="ALL">すべての単元</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-xs font-semibold text-cyan-300 mb-1">授業・プリントタグ絞り込み</label>
+ <select id="admin-filter-tag" onchange="renderAdminQuestionList()" class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+ <option value="ALL">すべてのタグ</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-xs font-semibold text-slate-300 mb-1">問題文キーワード検索</label>
+ <div class="relative">
+ <input type="text" id="admin-filter-keyword" oninput="renderAdminQuestionList()" placeholder="例: 損益, 確率, 嘘..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 pl-7 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+ <i class="fa-solid fa-magnifying-glass text-slate-500 text-[11px] absolute left-2.5 top-2.5"></i>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="bg-slate-900/90 border border-indigo-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+ <div class="flex items-center space-x-3">
+ <label class="flex items-center space-x-2 cursor-pointer select-none">
+ <input type="checkbox" id="admin-select-all-checkbox" onchange="toggleSelectAllDisplayed(this.checked)" class="w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 bg-slate-800 cursor-pointer">
+ <span class="text-xs font-semibold text-slate-200">表示中の問題をすべて選択</span>
+ </label>
+ <span id="admin-selected-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+ 選択中: <span id="admin-selected-count">0</span> 件
+ </span>
+ <button id="admin-clear-selection-btn" onclick="clearAdminSelection()" class="hidden text-[11px] text-slate-400 hover:text-slate-200 underline">選択解除</button>
+ </div>
+ <div class="flex items-center space-x-2 flex-wrap gap-y-1.5">
+ <button id="admin-bulk-edit-btn" onclick="openBulkEditModal()" disabled class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 disabled:cursor-not-allowed text-white border border-indigo-500/50 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 shadow">
+ <i class="fa-solid fa-pen-to-square"></i><span>選択した問題を一括編集</span>
+ </button>
+ <button id="admin-bulk-delete-btn" onclick="deleteSelectedQuestions()" disabled class="px-3.5 py-1.5 bg-rose-700 hover:bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 disabled:cursor-not-allowed text-white border border-rose-500/50 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 shadow">
+ <i class="fa-solid fa-trash-can"></i><span>選択した問題を一括削除</span>
+ </button>
+ </div>
+ </div>
+
+ <div id="admin-question-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+ </div>
+ </section>
+
+ </main>
+
+ <datalist id="existing-units-datalist"></datalist>
+ <datalist id="existing-tags-datalist"></datalist>
+
+ <!-- Confirm Dialog Modal -->
+ <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-100">
+ <div class="flex items-center space-x-3 text-amber-400">
+ <i class="fa-solid fa-circle-question text-2xl"></i>
+ <h3 id="confirm-modal-title" class="font-bold text-base text-white">確認</h3>
+ </div>
+ <p id="confirm-modal-msg" class="text-xs text-slate-300 leading-relaxed"></p>
+ <div class="flex items-center justify-end space-x-3 pt-2 border-t border-slate-800">
+ <button onclick="closeConfirmModal(false)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors">キャンセル</button>
+ <button onclick="closeConfirmModal(true)" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl shadow transition-all">実行する</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- GAS Code Modal -->
+ <div id="gas-code-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-cyan-500/60 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-slate-100 max-h-[90vh] flex flex-col">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+ <h3 class="text-base font-bold text-cyan-300 flex items-center space-x-2">
+ <i class="fa-solid fa-code"></i><span>Google Apps Script (GAS) スプレッドシート連携コード（模試設定対応版）</span>
+ </h3>
+ <button onclick="closeGasCodeModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <p class="text-xs text-slate-300 leading-relaxed">
+ Google スプレッドシートの「拡張機能」&gt;「Apps Script」に貼り付け、新しいバージョンでデプロイしてください（アクセスできるユーザー: 全員）。
+ </p>
+ <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex-1 overflow-y-auto font-mono text-xs text-emerald-400">
+ <pre id="gas-script-content" class="whitespace-pre-wrap break-all leading-relaxed"></pre>
+ </div>
+ <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+ <button onclick="copyGasScriptText()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center space-x-1.5">
+ <i class="fa-solid fa-copy"></i><span>コードをコピー</span>
+ </button>
+ <button onclick="closeGasCodeModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">閉じる</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- BULK EDIT MODAL -->
+ <div id="bulk-edit-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-indigo-500/60 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-100 max-h-[90vh] overflow-y-auto">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+ <h3 class="text-base font-bold text-white flex items-center space-x-2">
+ <i class="fa-solid fa-layer-group text-indigo-400"></i>
+ <span>選択した問題の一括編集 (<span id="bulk-edit-target-count" class="text-indigo-300">0</span>問)</span>
+ </h3>
+ <button onclick="closeBulkEditModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <div class="space-y-3.5 text-xs">
+ <div class="p-3 bg-slate-800/80 border border-slate-700/80 rounded-xl space-y-2">
+ <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-200">
+ <input type="checkbox" id="bulk-check-subject" class="w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 bg-slate-900">
+ <span>科目（大区分）を変更する</span>
+ </label>
+ <select id="bulk-val-subject" onchange="document.getElementById('bulk-check-subject').checked = true" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="数的推理">数的推理</option>
+ <option value="判断推理">判断推理</option>
+ <option value="その他">その他</option>
+ </select>
+ </div>
+ <div class="p-3 bg-slate-800/80 border border-slate-700/80 rounded-xl space-y-2">
+ <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-200">
+ <input type="checkbox" id="bulk-check-unit" class="w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 bg-slate-900">
+ <span>詳細単元を変更する</span>
+ </label>
+ <input type="text" id="bulk-val-unit" list="existing-units-datalist" oninput="document.getElementById('bulk-check-unit').checked = true" placeholder="新しい単元名を入力" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2">
+ </div>
+ <div class="p-3 bg-slate-800/80 border border-slate-700/80 rounded-xl space-y-2">
+ <label class="flex items-center space-x-2 cursor-pointer font-semibold text-cyan-300">
+ <input type="checkbox" id="bulk-check-tag" class="w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 bg-slate-900">
+ <span>授業・プリント連動タグを変更する</span>
+ </label>
+ <input type="text" id="bulk-val-tag" list="existing-tags-datalist" oninput="document.getElementById('bulk-check-tag').checked = true" placeholder="新しいタグ名を入力" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2">
+ </div>
+ <div class="p-3 bg-slate-800/80 border border-slate-700/80 rounded-xl space-y-2">
+ <label class="flex items-center space-x-2 cursor-pointer font-semibold text-amber-300">
+ <input type="checkbox" id="bulk-check-diff" class="w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 bg-slate-900">
+ <span>難易度を変更する</span>
+ </label>
+ <select id="bulk-val-diff" onchange="document.getElementById('bulk-check-diff').checked = true" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="1">★1 初級</option>
+ <option value="2">★2 中級</option>
+ <option value="3">★3 上級</option>
+ </select>
+ </div>
+ </div>
+ <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+ <button onclick="closeBulkEditModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">キャンセル</button>
+ <button onclick="applyBulkEdit()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow flex items-center space-x-1.5"><i class="fa-solid fa-check"></i><span>一括変更を適用する</span></button>
+ </div>
+ </div>
+ </div>
+
+ <!-- BULK REPLACE MODAL -->
+ <div id="bulk-replace-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-cyan-500/60 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-100 max-h-[90vh] overflow-y-auto">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+ <h3 class="text-base font-bold text-cyan-300 flex items-center space-x-2">
+ <i class="fa-solid fa-arrow-right-arrow-left"></i><span>単元名・タグの一括置換 (リネーム)</span>
+ </h3>
+ <button onclick="closeBulkReplaceModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <div class="space-y-3.5 text-xs">
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">置換する項目</label>
+ <select id="replace-target-field" onchange="onReplaceFieldOrSubjectChange()" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="unit">詳細単元</option>
+ <option value="tag">授業・プリント連動タグ</option>
+ <option value="subject">科目（大区分）</option>
+ </select>
+ </div>
+ <div id="replace-subject-scope-box">
+ <label class="block text-slate-300 font-semibold mb-1">対象科目の限定（任意）</label>
+ <select id="replace-filter-subject" onchange="onReplaceFieldOrSubjectChange()" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="ALL">すべての科目を対象</option>
+ <option value="数的推理">数的推理 のみ</option>
+ <option value="判断推理">判断推理 のみ</option>
+ <option value="その他">その他 のみ</option>
+ </select>
+ </div>
+ </div>
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">置換前の名称</label>
+ <select id="replace-old-value" onchange="updateReplacePreviewCount()" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2"></select>
+ </div>
+ <div>
+ <label class="block text-cyan-300 font-semibold mb-1">置換後の新しい名称</label>
+ <input type="text" id="replace-new-value-text" list="existing-units-datalist" placeholder="新しい名称を入力してください" class="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2">
+ <select id="replace-new-value-subject" class="hidden w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2">
+ <option value="数的推理">数的推理</option>
+ <option value="判断推理">判断推理</option>
+ <option value="その他">その他</option>
+ </select>
+ </div>
+ <div class="p-3 bg-cyan-950/40 border border-cyan-500/30 rounded-xl flex items-center justify-between">
+ <span class="text-slate-300">置換対象に一致する問題数:</span>
+ <span class="text-sm font-bold text-cyan-300"><span id="replace-match-count">0</span> 問</span>
+ </div>
+ </div>
+ <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+ <button onclick="closeBulkReplaceModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">キャンセル</button>
+ <button id="execute-bulk-replace-btn" onclick="executeBulkReplace()" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl shadow flex items-center space-x-1.5"><i class="fa-solid fa-check"></i><span>一括置換を実行</span></button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Edit Question Modal -->
+ <div id="edit-question-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-indigo-500/60 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-slate-100 max-h-[90vh] overflow-y-auto">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+ <h3 class="text-base font-bold text-white flex items-center space-x-2">
+ <i class="fa-solid fa-pen-to-square text-indigo-400"></i>
+ <span>問題タグ・内容・手助け・図形の編集</span>
+ </h3>
+ <button onclick="closeEditQuestionModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <input type="hidden" id="edit-q-id">
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">科目（大区分）</label>
+ <select id="edit-q-subject" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="数的推理">数的推理</option>
+ <option value="判断推理">判断推理</option>
+ <option value="その他">その他</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">詳細単元</label>
+ <input type="text" id="edit-q-unit" list="existing-units-datalist" placeholder="例: 損益算" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ </div>
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">授業・プリント連動タグ</label>
+ <input type="text" id="edit-q-tag" list="existing-tags-datalist" placeholder="例: 第1回模試" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ </div>
+ </div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+ <div>
+ <label class="block text-slate-300 font-semibold mb-1">難易度</label>
+ <select id="edit-q-diff" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-2">
+ <option value="1">★1 初級</option>
+ <option value="2">★2 中級</option>
+ <option value="3">★3 上級</option>
+ </select>
+ </div>
+ </div>
+ <div class="text-xs space-y-1">
+ <div class="flex items-center justify-between flex-wrap gap-1">
+ <label class="block text-slate-300 font-semibold">問題文</label>
+ <div class="flex items-center space-x-1">
+ <button type="button" onclick="insertLatexSnippet('edit-q-text', '$\\frac{}{}$', 7)" class="px-2 py-0.5 bg-slate-800 hover:bg-indigo-900/60 text-indigo-300 border border-slate-700 rounded text-[11px] font-mono">\frac{}{}</button>
+ <button type="button" onclick="insertLatexSnippet('edit-q-text', '$\\sqrt{}$', 7)" class="px-2 py-0.5 bg-slate-800 hover:bg-indigo-900/60 text-indigo-300 border border-slate-700 rounded text-[11px] font-mono">\sqrt{}</button>
+ <button type="button" onclick="insertLatexSnippet('edit-q-text', '^{2}', 4)" class="px-2 py-0.5 bg-slate-800 hover:bg-indigo-900/60 text-indigo-300 border border-slate-700 rounded text-[11px] font-mono">x²</button>
+ <button type="button" onclick="insertLatexSnippet('edit-q-text', '$$', 1)" class="px-2 py-0.5 bg-slate-800 hover:bg-indigo-900/60 text-indigo-300 border border-slate-700 rounded text-[11px] font-mono">$...$</button>
+ </div>
+ </div>
+ <textarea id="edit-q-text" rows="3" oninput="updateEditMathPreview()" class="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 font-mono text-xs"></textarea>
+ <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+ <div class="text-[10px] text-slate-400 mb-1 flex items-center space-x-1"><i class="fa-solid fa-eye text-indigo-400"></i><span>数式プレビュー:</span></div>
+ <div id="edit-q-text-preview" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap min-h-[1.25rem]"></div>
+ </div>
+ </div>
+ <div class="bg-slate-800/80 border border-cyan-500/40 rounded-xl p-3.5 space-y-3 text-xs">
+ <div class="flex items-center justify-between flex-wrap gap-2">
+ <span class="font-bold text-cyan-300 flex items-center space-x-1.5"><i class="fa-solid fa-draw-polygon"></i><span>問題参照図形</span></span>
+ <button type="button" id="edit-clear-figure-btn" onclick="clearEditedFigure()" class="hidden px-2.5 py-1 bg-rose-900/60 hover:bg-rose-800 text-rose-200 border border-rose-700/60 rounded-lg text-[11px] font-semibold"><i class="fa-solid fa-trash-can mr-1"></i>図形を削除</button>
+ </div>
+ <div id="edit-figure-preview-wrapper" class="hidden flex flex-col items-center bg-slate-950/80 p-3 rounded-lg border border-slate-700">
+ <div class="p-2 bg-white rounded-lg shadow"><img id="edit-figure-preview-img" src="" alt="図形プレビュー" class="max-h-48 max-w-full object-contain"></div>
+ </div>
+ <div id="edit-figure-empty-msg" class="text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 text-center">現在この問題に図形は登録されていません（Ctrl+Vで貼り付け可）</div>
+ <div class="flex flex-wrap items-center gap-2">
+ <label class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 rounded-lg font-semibold cursor-pointer transition-all flex items-center space-x-1.5">
+ <i class="fa-solid fa-upload text-cyan-400"></i><span>画像ファイルを選択</span>
+ <input type="file" accept="image/*" onchange="handleEditFigureFileUpload(event)" class="hidden">
+ </label>
+ <button type="button" onclick="openFigureCropModal()" class="px-3 py-1.5 bg-cyan-800/70 hover:bg-cyan-700 text-cyan-100 border border-cyan-500/50 rounded-lg font-semibold transition-all flex items-center space-x-1.5">
+ <i class="fa-solid fa-crop-simple"></i><span>プリント画像からドラッグ切り抜き</span>
+ </button>
+ </div>
+ </div>
+ <div class="bg-amber-950/30 border border-amber-500/40 rounded-xl p-3.5 space-y-2.5 text-xs">
+ <div class="flex items-center justify-between flex-wrap gap-1">
+ <label class="block text-amber-300 font-bold flex items-center space-x-1.5"><i class="fa-solid fa-lightbulb"></i><span>思考プロセス重視モード：手助け用の選択肢 (4つ)</span></label>
+ <button type="button" onclick="clearThinkingOptionsInModal()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded text-[11px]">クリア</button>
+ </div>
+ <div class="grid grid-cols-1 gap-2">
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-thinking-answer" value="0" id="edit-think-ans-0" class="accent-amber-500"><span class="text-amber-300 w-6 font-bold">1.</span><input type="text" id="edit-q-think-opt-0" oninput="updateEditMathPreview()" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-thinking-answer" value="1" id="edit-think-ans-1" class="accent-amber-500"><span class="text-amber-300 w-6 font-bold">2.</span><input type="text" id="edit-q-think-opt-1" oninput="updateEditMathPreview()" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-thinking-answer" value="2" id="edit-think-ans-2" class="accent-amber-500"><span class="text-amber-300 w-6 font-bold">3.</span><input type="text" id="edit-q-think-opt-2" oninput="updateEditMathPreview()" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-thinking-answer" value="3" id="edit-think-ans-3" class="accent-amber-500"><span class="text-amber-300 w-6 font-bold">4.</span><input type="text" id="edit-q-think-opt-3" oninput="updateEditMathPreview()" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ </div>
+ <input type="text" id="edit-q-think-reason" placeholder="ヒント不正解時の簡潔な理由" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-1.5 text-xs">
+ <div id="edit-q-think-opts-preview" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-lg p-2 text-[11px] text-slate-200"></div>
+ </div>
+ <div class="space-y-2 text-xs">
+ <label class="block text-slate-300 font-semibold">最終回答選択肢 (4つ) と 正解選択</label>
+ <div class="grid grid-cols-1 gap-2">
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-answer" value="0" id="edit-ans-0" class="accent-indigo-500"><span class="text-slate-400 w-6 font-bold">1.</span><input type="text" id="edit-q-opt-0" oninput="updateEditMathPreview()" class="flex-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-answer" value="1" id="edit-ans-1" class="accent-indigo-500"><span class="text-slate-400 w-6 font-bold">2.</span><input type="text" id="edit-q-opt-1" oninput="updateEditMathPreview()" class="flex-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-answer" value="2" id="edit-ans-2" class="accent-indigo-500"><span class="text-slate-400 w-6 font-bold">3.</span><input type="text" id="edit-q-opt-2" oninput="updateEditMathPreview()" class="flex-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ <div class="flex items-center space-x-2"><input type="radio" name="edit-q-answer" value="3" id="edit-ans-3" class="accent-indigo-500"><span class="text-slate-400 w-6 font-bold">4.</span><input type="text" id="edit-q-opt-3" oninput="updateEditMathPreview()" class="flex-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg p-1.5 font-mono text-xs"></div>
+ </div>
+ <div id="edit-q-opts-preview" class="grid grid-cols-2 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-lg p-2 text-[11px] text-slate-200"></div>
+ </div>
+ <div class="text-xs space-y-1">
+ <label class="block text-slate-300 font-semibold">詳細解説</label>
+ <textarea id="edit-q-explanation" rows="3" oninput="updateEditMathPreview()" class="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 font-mono text-xs"></textarea>
+ <div id="edit-q-exp-preview" class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 whitespace-pre-wrap min-h-[1.25rem]"></div>
+ </div>
+ <div class="flex items-center justify-end space-x-3 pt-2 border-t border-slate-800">
+ <button onclick="closeEditQuestionModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">キャンセル</button>
+ <button onclick="saveEditedQuestion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow">保存する</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- FIGURE CROP MODAL -->
+ <div id="figure-crop-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-cyan-500/70 rounded-2xl max-w-4xl w-full p-5 shadow-2xl space-y-3 text-slate-100 max-h-[94vh] flex flex-col">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+ <h3 class="text-base font-bold text-cyan-300 flex items-center space-x-2"><i class="fa-solid fa-crop-simple"></i><span>図形の範囲切り抜き</span></h3>
+ <button onclick="closeFigureCropModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-xs">
+ <div class="flex items-center space-x-2">
+ <span class="text-slate-400 font-semibold">対象ページ:</span>
+ <select id="crop-page-select" onchange="loadCropPageImage(this.value)" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5"></select>
+ </div>
+ <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-lg font-semibold cursor-pointer">
+ <i class="fa-solid fa-folder-open mr-1"></i><span>別のPDF / 画像を読み込む</span>
+ <input type="file" accept=".pdf, image/*" onchange="handleCropExtraFileUpload(event)" class="hidden">
+ </label>
+ </div>
+ <div class="flex-1 overflow-auto bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-center p-2 min-h-[280px]">
+ <canvas id="crop-canvas" class="crop-canvas max-w-full block"></canvas>
+ </div>
+ <div class="flex items-center justify-end space-x-3 pt-2 border-t border-slate-800">
+ <button type="button" onclick="closeFigureCropModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">キャンセル</button>
+ <button type="button" onclick="applyCroppedFigure()" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold rounded-xl shadow">この範囲を切り抜く</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Error Modal -->
+ <div id="error-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+ <div class="bg-slate-900 border border-rose-500/60 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-100">
+ <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+ <h3 class="text-base font-bold text-rose-400 flex items-center space-x-2">
+ <i class="fa-solid fa-triangle-exclamation"></i><span>エラーが発生しました</span>
+ </h3>
+ <button onclick="closeErrorModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <pre id="modal-error-content" class="text-xs text-rose-200 bg-slate-950 p-3 rounded-xl border border-slate-800 whitespace-pre-wrap break-all max-h-60 overflow-y-auto font-mono"></pre>
+ <div class="flex justify-end">
+ <button onclick="closeErrorModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl">閉じる</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Toast Notification -->
+ <div id="toast" class="fixed bottom-5 right-5 z-[80] flex items-center space-x-2.5 bg-slate-900/95 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs font-semibold">
+ <i id="toast-icon" class="fa-solid fa-circle-check text-indigo-400 text-sm"></i>
+ <span id="toast-msg"></span>
+ </div>
+
+ <script>
+ // 固定設定・定数
+ const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxj703r9kp8P4DGGn8wcDnLiw4ssJByH0DMBrtyQinCJNUU-wwuydNfW3hcHgJ4el43LA/exec";
+ const STUDENT_STORAGE_KEY = "math_app_student_info_v1";
+ const MOCK_CONFIG_STORAGE_KEY = "math_app_mock_configs_v1";
+ const MOCK_LIMIT_SECONDS = 30 * 60; // 30分
+ const LONG_QUESTION_THRESHOLD_SEC = 180; // 長時間判定の暫定基準（1問3分＝180秒以上）
+ const DEFAULT_MOCK_CONFIGS = [
+ { mockId: "mock_01", title: "第1回 模試", noteUrl: "" }
+ ];
+
+ // GAS用テンプレートコード（模試設定・note解説URL管理・匿名記録対応）
+ const GAS_TEMPLATE_CODE = `function getTargetSpreadsheet() {
+ return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function getOrCreateSheet(name, headers) {
+ var ss = getTargetSpreadsheet();
+ var sheet = ss.getSheetByName(name);
+ if (!sheet) {
+ sheet = ss.insertSheet(name);
+ if (headers && headers.length > 0) sheet.appendRow(headers);
+ }
+ return sheet;
+}
+
+function getOrCreateMockConfigSheet() {
+ return getOrCreateSheet("模試設定", ["模試ID", "表示名", "note解説URL", "公開版", "更新日時"]);
+}
+
+function doGet(e) {
+ var params = e ? e.parameter : {};
+ var action = params.action || "get_questions";
+
+ if (action === "get_questions") {
+ return getQuestionsFromSpreadsheet(params.sheetName || "問題データベース");
+ }
+ if (action === "get_mock_configs") {
+ try {
+ var sheet = getOrCreateMockConfigSheet();
+ var lastRow = sheet.getLastRow();
+ if (lastRow <= 1) return responseJSON([]);
+ var rows = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+ var list = [];
+ for (var i = 0; i < rows.length; i++) {
+ var id = String(rows[i][0] || "").trim();
+ if (!id) continue;
+ list.push({
+ mockId: id,
+ title: String(rows[i][1] || id).trim(),
+ noteUrl: String(rows[i][2] || "").trim(),
+ version: String(rows[i][3] || "v1").trim()
+ });
+ }
+ return responseJSON(list);
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+ }
+ if (action === "get_mock_note_url") {
+ try {
+ var targetId = String(params.mockId || "").trim();
+ var sheet = getOrCreateMockConfigSheet();
+ var lastRow = sheet.getLastRow();
+ if (lastRow > 1 && targetId) {
+ var rows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
+ for (var i = 0; i < rows.length; i++) {
+ if (String(rows[i][0] || "").trim() === targetId) {
+ return responseJSON({ status: "success", mockId: targetId, noteUrl: String(rows[i][2] || "").trim() });
+ }
+ }
+ }
+ return responseJSON({ status: "success", mockId: targetId, noteUrl: "" });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+ }
+ if (action === "get_mock_stats") {
+ return getMockExamStats(params.mockId || "");
+ }
+ return responseJSON({ status: "error", message: "未対応のactionです: " + action });
+}
+
+function doPost(e) {
+ try {
+ if (!e || !e.postData || !e.postData.contents) {
+ return responseJSON({ status: "error", message: "リクエストデータ(postData)が空です。" });
+ }
+ var data = JSON.parse(e.postData.contents);
+ var action = data.action || "";
+
+ if (action === "save_questions") {
+ return saveQuestionsToSpreadsheet(data.questions || [], "問題データベース");
+ }
+ if (action === "save_questions_staging") {
+ return saveQuestionsToSpreadsheet(data.questions || [], "問題データベース_下書き");
+ }
+ if (action === "publish_staged_questions") {
+ return publishStagedQuestions();
+ }
+ if (action === "append_questions") {
+ return appendQuestionsToSpreadsheet(data.questions || [], !!data.clearFirst);
+ }
+ if (action === "save_mock_config") {
+ return saveMockConfigToSpreadsheet(data);
+ }
+ if (action === "delete_mock_config") {
+ return deleteMockConfigFromSpreadsheet(data.mockId || "");
+ }
+ if (action === "record_mock_result") {
+ return recordMockResult3Tabs(data);
+ }
+ if (action === "record_score" || data.studentName) {
+ return recordStudentScore(data);
+ }
+ return responseJSON({ status: "success" });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+}
+
+// 仕様書 03: スプレッドシート3タブ構造（模試全体・問題別結果・アンケート）
+function recordMockResult3Tabs(data) {
+ if (data.isTestMode) {
+ return responseJSON({ status: "success", action: "skipped_test_mode" });
+ }
+ var lock = LockService.getScriptLock();
+ try {
+ lock.waitLock(10000);
+ var submissionId = String(data.submissionId || "").trim();
+ if (!submissionId) throw new Error("受験IDが空です");
+
+ // タブ1: 模試全体 (1受験1行)
+ var overallSheet = getOrCreateSheet("模試全体", [
+ "受験ID", "受験日時", "模試ID", "模試版", "得点", "満点", "総解答時間(秒)", "終了状況"
+ ]);
+ var overallLast = overallSheet.getLastRow();
+ var overallExists = false;
+ if (overallLast > 1) {
+ var oIds = overallSheet.getRange(2, 1, overallLast - 1, 1).getValues();
+ for (var i = 0; i < oIds.length; i++) {
+ if (String(oIds[i][0]) === submissionId) { overallExists = true; break; }
+ }
+ }
+ if (!overallExists && typeof data.score === "number") {
+ overallSheet.appendRow([
+ submissionId,
+ data.recordedAt ? new Date(data.recordedAt) : new Date(),
+ data.mockId || "",
+ data.mockVersion || "v1",
+ Number(data.score || 0),
+ Number(data.total || 0),
+ Number(data.elapsedSeconds || 0),
+ data.submitReason || "手動提出"
+ ]);
+ }
+
+ // タブ2: 問題別結果 (1問1行)
+ if (Array.isArray(data.details) && data.details.length > 0) {
+ var detailSheet = getOrCreateSheet("問題別結果", [
+ "受験ID", "問題ID", "問題版", "出題番号", "科目", "単元",
+ "最終回答", "正誤", "累計解答時間(秒)", "初回表示順", "戻った回数", "回答変更回数", "状態"
+ ]);
+ var existingKeys = {};
+ var dLast = detailSheet.getLastRow();
+ if (dLast > 1) {
+ var dRows = detailSheet.getRange(2, 1, dLast - 1, 2).getValues();
+ for (var j = 0; j < dRows.length; j++) {
+ if (String(dRows[j][0]) === submissionId) {
+ existingKeys[String(dRows[j][1])] = true;
+ }
+ }
+ }
+ var toAppend = [];
+ for (var k = 0; k < data.details.length; k++) {
+ var d = data.details[k];
+ var qId = String(d.questionId || ("q_" + d.qNum));
+ if (existingKeys[qId]) continue;
+ toAppend.push([
+ submissionId,
+ qId,
+ d.questionVersion || "v1",
+ Number(d.qNum || (k + 1)),
+ d.subject || "",
+ d.unit || "",
+ d.finalAnswer !== undefined && d.finalAnswer !== null ? String(d.finalAnswer) : "",
+ d.isCorrect ? "正解" : "不正解",
+ Number(d.totalSec || 0),
+ Number(d.firstOrder || (k + 1)),
+ Number(d.deferredCount || 0),
+ Number(d.changeCount || 0),
+ d.status || (d.visited ? "解答済み" : "未着手")
+ ]);
+ }
+ if (toAppend.length > 0) {
+ detailSheet.getRange(detailSheet.getLastRow() + 1, 1, toAppend.length, 13).setValues(toAppend);
+ }
+ }
+
+ // タブ3: アンケート (事前・事後)
+ if (data.preSurvey || data.postSurvey) {
+ var surveySheet = getOrCreateSheet("アンケート", [
+ "受験ID", "更新日時", "事前スキップ", "事前Q1", "事前Q2", "事前Q3", "事前Q4",
+ "事後Q1(難易度)", "事後Q2(解説希望)", "事後Q3(自由記述)"
+ ]);
+ var pre = data.preSurvey || {};
+ var post = data.postSurvey || {};
+ var sLast = surveySheet.getLastRow();
+ var sRowIdx = -1;
+ if (sLast > 1) {
+ var sIds = surveySheet.getRange(2, 1, sLast - 1, 1).getValues();
+ for (var m = 0; m < sIds.length; m++) {
+ if (String(sIds[m][0]) === submissionId) { sRowIdx = m + 2; break; }
+ }
+ }
+ var surveyRow = [
+ submissionId,
+ new Date(),
+ pre.skipped ? "スキップ" : "回答あり",
+ pre.skipped ? "" : (pre.q1 || ""),
+ pre.skipped ? "" : (pre.q2 || ""),
+ pre.skipped ? "" : (pre.q3 || ""),
+ pre.skipped ? "" : (Array.isArray(pre.q4) ? pre.q4.join(", ") : ""),
+ post.q1 || "",
+ Array.isArray(post.q2) ? post.q2.join(", ") : "",
+ post.q3 || ""
+ ];
+ if (sRowIdx > 0) {
+ surveySheet.getRange(sRowIdx, 1, 1, 10).setValues([surveyRow]);
+ } else {
+ surveySheet.appendRow(surveyRow);
+ }
+ }
+
+ return responseJSON({ status: "success", submissionId: submissionId, tabs: ["模試全体", "問題別結果", "アンケート"] });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ } finally {
+ if (lock.hasLock()) lock.releaseLock();
+ }
+}
+
+// 模試回ごとの全体集計（平均点・正答率・平均時間・延べ受験数）
+function getMockExamStats(mockId) {
+ try {
+ var ss = getTargetSpreadsheet();
+ var sheet = ss.getSheetByName("模試全体");
+ if (!sheet || sheet.getLastRow() <= 1) {
+ return responseJSON({ status: "success", count: 0, provisional: true });
+ }
+ var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues();
+ var count = 0, sumScore = 0, sumTotal = 0, sumSec = 0;
+ for (var i = 0; i < rows.length; i++) {
+ if (mockId && String(rows[i][2]) !== String(mockId)) continue;
+ count++;
+ sumScore += Number(rows[i][4] || 0);
+ sumTotal += Number(rows[i][5] || 0);
+ sumSec += Number(rows[i][6] || 0);
+ }
+ return responseJSON({
+ status: "success",
+ mockId: mockId,
+ count: count,
+ provisional: count < 10,
+ avgScore: count > 0 ? Math.round((sumScore / count) * 10) / 10 : 0,
+ avgAccuracyPct: sumTotal > 0 ? Math.round((sumScore / sumTotal) * 100) : 0,
+ avgSeconds: count > 0 ? Math.round(sumSec / count) : 0
+ });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+}
+
+// 仕様書 02: 安全な公開（バックアップ退避＋下書きからの切替）
+function publishStagedQuestions() {
+ var lock = LockService.getScriptLock();
+ try {
+ lock.waitLock(15000);
+ var ss = getTargetSpreadsheet();
+ var staging = ss.getSheetByName("問題データベース_下書き");
+ if (!staging || staging.getLastRow() === 0) {
+ return responseJSON({ status: "error", message: "下書きシートにデータがありません。" });
+ }
+ var stagedValues = staging.getRange(1, 1, staging.getLastRow(), 1).getValues();
+ // 完全性チェック（JSONパース可能か検証）
+ var totalCount = 0;
+ for (var i = 0; i < stagedValues.length; i++) {
+ var v = String(stagedValues[i][0] || "").trim();
+ if (!v) continue;
+ var parsed = JSON.parse(v);
+ totalCount += Array.isArray(parsed) ? parsed.length : 1;
+ }
+ if (totalCount === 0) {
+ return responseJSON({ status: "error", message: "下書きに有効な問題が見つかりませんでした。" });
+ }
+ // 既存公開版をバックアップへ退避
+ var pub = ss.getSheetByName("問題データベース") || ss.insertSheet("問題データベース");
+ var backup = ss.getSheetByName("問題データベース_バックアップ") || ss.insertSheet("問題データベース_バックアップ");
+ if (pub.getLastRow() > 0) {
+ var oldValues = pub.getRange(1, 1, pub.getLastRow(), 1).getValues();
+ backup.clearContents();
+ backup.getRange(1, 1, oldValues.length, 1).setValues(oldValues);
+ }
+ // 公開版を切替
+ pub.clearContents();
+ pub.getRange(1, 1, stagedValues.length, 1).setValues(stagedValues);
+ return responseJSON({ status: "success", publishedCount: totalCount, backedUp: true });
+ } catch (err) {
+ return responseJSON({ status: "error", message: "公開切替に失敗しました（旧版は維持されます）: " + err.toString() });
+ } finally {
+ if (lock.hasLock()) lock.releaseLock();
+ }
+}
+
+function saveMockConfigToSpreadsheet(data) {
+ var lock = LockService.getScriptLock();
+ try {
+ lock.waitLock(10000);
+ var mockId = String(data.mockId || "").trim();
+ var title = String(data.title || mockId).trim();
+ var noteUrl = String(data.noteUrl || "").trim();
+ var version = String(data.version || "v1").trim();
+ if (!mockId) throw new Error("模試IDが空です");
+
+ var sheet = getOrCreateMockConfigSheet();
+ var lastRow = sheet.getLastRow();
+ var now = new Date();
+ if (lastRow > 1) {
+ var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+ for (var i = 0; i < ids.length; i++) {
+ if (String(ids[i][0] || "").trim() === mockId) {
+ sheet.getRange(i + 2, 1, 1, 5).setValues([[mockId, title, noteUrl, version, now]]);
+ return responseJSON({ status: "success", action: "updated", mockId: mockId });
+ }
+ }
+ }
+ sheet.appendRow([mockId, title, noteUrl, version, now]);
+ return responseJSON({ status: "success", action: "inserted", mockId: mockId });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ } finally {
+ if (lock.hasLock()) lock.releaseLock();
+ }
+}
+
+function deleteMockConfigFromSpreadsheet(mockId) {
+ var lock = LockService.getScriptLock();
+ try {
+ lock.waitLock(10000);
+ var targetId = String(mockId || "").trim();
+ var sheet = getOrCreateMockConfigSheet();
+ var lastRow = sheet.getLastRow();
+ if (lastRow > 1) {
+ var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+ for (var i = 0; i < ids.length; i++) {
+ if (String(ids[i][0] || "").trim() === targetId) {
+ sheet.deleteRow(i + 2);
+ return responseJSON({ status: "success", deleted: true, mockId: targetId });
+ }
+ }
+ }
+ return responseJSON({ status: "success", deleted: false, mockId: targetId });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ } finally {
+ if (lock.hasLock()) lock.releaseLock();
+ }
+}
+
+function getQuestionsFromSpreadsheet(sheetName) {
+ try {
+ var ss = getTargetSpreadsheet();
+ var sheet = ss.getSheetByName(sheetName || "問題データベース");
+ if (!sheet) return responseJSON([]);
+ var lastRow = sheet.getLastRow();
+ if (lastRow === 0) return responseJSON([]);
+ var values = sheet.getRange(1, 1, lastRow, 1).getValues();
+ var allQuestions = [];
+ for (var i = 0; i < values.length; i++) {
+ var cellValue = values[i][0];
+ if (cellValue && cellValue.toString().trim() !== "") {
+ try {
+ var parsed = JSON.parse(cellValue);
+ if (Array.isArray(parsed)) allQuestions = allQuestions.concat(parsed);
+ else if (typeof parsed === 'object') allQuestions.push(parsed);
+ } catch (e) {}
+ }
+ }
+ return responseJSON(allQuestions);
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+}
+
+function buildCharLimitedRows(questions) {
+ var MAX_CELL_CHARS = 38000;
+ var SHEET_HARD_LIMIT = 49500;
+ var rows = [];
+ var currentChunk = [];
+ var currentLen = 2;
+ for (var i = 0; i < questions.length; i++) {
+ var qStr = JSON.stringify(questions[i]);
+ if (qStr.length > SHEET_HARD_LIMIT) throw new Error("1セル上限(50,000文字)を超えています。");
+ if (currentChunk.length > 0 && (currentLen + qStr.length + 1) > MAX_CELL_CHARS) {
+ rows.push([JSON.stringify(currentChunk)]);
+ currentChunk = [questions[i]];
+ currentLen = 2 + qStr.length;
+ } else {
+ currentChunk.push(questions[i]);
+ currentLen += qStr.length + (currentChunk.length > 1 ? 1 : 0);
+ }
+ }
+ if (currentChunk.length > 0) rows.push([JSON.stringify(currentChunk)]);
+ return rows;
+}
+
+function saveQuestionsToSpreadsheet(questions, targetSheetName) {
+ try {
+ var ss = getTargetSpreadsheet();
+ var name = targetSheetName || "問題データベース";
+ var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+ sheet.clearContents();
+ if (!questions || questions.length === 0) return responseJSON({ status: "success", count: 0, sheet: name });
+ var rows = buildCharLimitedRows(questions);
+ sheet.getRange(1, 1, rows.length, 1).setValues(rows);
+ return responseJSON({ status: "success", count: questions.length, chunks: rows.length, sheet: name });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+}
+
+function appendQuestionsToSpreadsheet(questions, clearFirst) {
+ try {
+ var ss = getTargetSpreadsheet();
+ var sheet = ss.getSheetByName("問題データベース") || ss.insertSheet("問題データベース");
+ if (clearFirst) sheet.clearContents();
+ if (!questions || questions.length === 0) return responseJSON({ status: "success", count: 0 });
+ var rows = buildCharLimitedRows(questions);
+ var startRow = clearFirst ? 1 : (sheet.getLastRow() + 1);
+ sheet.getRange(startRow, 1, rows.length, 1).setValues(rows);
+ return responseJSON({ status: "success", count: questions.length, chunks: rows.length });
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ }
+}
+
+function isSubmissionAlreadyRecorded(sheet, submissionId) {
+ if (!submissionId) return false;
+ var lastRow = sheet.getLastRow();
+ if (lastRow <= 1) return false;
+ var checkRows = Math.min(lastRow - 1, 50);
+ var startRow = lastRow - checkRows + 1;
+ var ids = sheet.getRange(startRow, 9, checkRows, 1).getValues();
+ for (var i = 0; i < ids.length; i++) {
+ if (String(ids[i][0]) === String(submissionId)) return true;
+ }
+ return false;
+}
+
+function ensureSheetHeaders(sheet, expectedHeaders) {
+ var lastRow = sheet.getLastRow();
+ if (lastRow === 0) {
+ sheet.appendRow(expectedHeaders);
+ return true;
+ }
+ var firstRow = sheet.getRange(1, 1, 1, expectedHeaders.length).getValues()[0];
+ if (firstRow.every(function(cell) { return String(cell).trim() === ""; })) {
+ sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
+ }
+ return true;
+}
+
+function recordStudentScore(data) {
+ var lock = LockService.getScriptLock();
+ try {
+ lock.waitLock(10000);
+ var ss = getTargetSpreadsheet();
+ var mode = data.mode || "TEST_10";
+ var gradeClass = data.gradeClass || ((data.studentGrade || "") + " " + (data.studentClass || "")).trim();
+ var studentNum = data.studentNum || "";
+ var studentName = data.studentName || "";
+ var detailUnit = data.detailUnit || "すべての単元";
+ var totalQuestions = Number(data.total || 0);
+ var submissionId = data.submissionId || "";
+ var recordedAt = data.recordedAt ? new Date(data.recordedAt) : new Date();
+ if (isNaN(recordedAt.getTime())) recordedAt = new Date();
+
+ if (mode === "THINKING_CHECK") {
+ var sheetThinking = ss.getSheetByName("思考プロセス成績記録") || ss.insertSheet("思考プロセス成績記録");
+ ensureSheetHeaders(sheetThinking, ["実施日時", "学年・組", "出席番号", "氏名", "詳細単元", "出題数", "思考過程得点", "最終解答得点"]);
+ if (isSubmissionAlreadyRecorded(sheetThinking, submissionId)) return responseJSON({ status: "success", duplicate: true, sheet: "思考プロセス成績記録" });
+ sheetThinking.appendRow([recordedAt, gradeClass, studentNum, studentName, detailUnit, totalQuestions, Number(data.thinkingScore || 0), Number(data.finalScore || 0), submissionId]);
+ sheetThinking.getRange(sheetThinking.getLastRow(), 9).setFontColor("#ffffff");
+ return responseJSON({ status: "success", sheet: "思考プロセス成績記録" });
+ } else {
+ var sheetTest = ss.getSheetByName("小テスト成績記録") || ss.insertSheet("小テスト成績記録");
+ ensureSheetHeaders(sheetTest, ["実施日時", "学年・組", "出席番号", "氏名", "詳細単元", "出題数", "得点", "解答時間"]);
+ if (isSubmissionAlreadyRecorded(sheetTest, submissionId)) return responseJSON({ status: "success", duplicate: true, sheet: "小テスト成績記録" });
+ sheetTest.appendRow([recordedAt, gradeClass, studentNum, studentName, detailUnit, totalQuestions, Number(data.score || 0), data.elapsedTime || "", submissionId]);
+ sheetTest.getRange(sheetTest.getLastRow(), 9).setFontColor("#ffffff");
+ return responseJSON({ status: "success", sheet: "小テスト成績記録" });
+ }
+ } catch (err) {
+ return responseJSON({ status: "error", message: err.toString() });
+ } finally {
+ if (lock.hasLock()) lock.releaseLock();
+ }
+}
+
+function responseJSON(obj) {
+ return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+ const DEFAULT_QUESTIONS = [
+ {
+ id: "q_preset_1",
+ subject: "数的推理",
+ unit: "損益算",
+ tag: "第1回模試",
+ difficulty: 1,
+ question: "原価800円の品物に25%の利益を見込んで定価をつけた。この品物を定価の20%引きで売ったときの売価はいくらか。",
+ thinkingOptions: [
+ "定価を $800 \\times 1.25$ で求め、売価を定価の $0.8$ 倍にする",
+ "定価を100%として、利益25%と値引き20%の差の5%を引く",
+ "原価から20%引いてから25%を足す",
+ "売価を $x$ として2次方程式を立てる"
+ ],
+ thinkingAnswer: 0,
+ thinkingReason: "定価から20%引くときは、定価を100%と考えて0.8倍します。",
+ options: ["800円", "840円", "760円", "820円"],
+ answer: 0,
+ explanation: "【要点】定価から20%引くときは、定価を100%と考えます。\n定価 $= 800 \\times 1.25 = 1000$ 円。売価 $= 1000 \\times 0.8 = 800$ 円です。",
+ figureImage: null
+ },
+ {
+ id: "q_preset_2",
+ subject: "判断推理",
+ unit: "命題・論理",
+ tag: "第1回模試",
+ difficulty: 1,
+ question: "「AならばBである」が成り立つとき、論理的に必ず成り立つもの（対偶）はどれか。",
+ thinkingOptions: [
+ "対偶（BでないならばAでない）を作る",
+ "逆（BならばA）を作る",
+ "裏（AでないならばBでない）を作る",
+ "否定を作る"
+ ],
+ thinkingAnswer: 0,
+ thinkingReason: "もとの命題と真偽が必ず一致するのは対偶です。",
+ options: ["BでないならばAでない", "BならばAである", "AでないならばBでない", "Aであり、かつBでない"],
+ answer: 0,
+ explanation: "「A→B」の対偶「¬B→¬A」は、もとの命題と必ず真偽が一致します。",
+ figureImage: null
+ },
+ {
+ id: "q_preset_3",
+ subject: "数的推理",
+ unit: "速さ・時間・距離",
+ tag: "第1回模試",
+ difficulty: 2,
+ question: "時速60kmで走る電車が、長さ1200mの橋を渡り始めてから渡り終えるまでに1分24秒かかった。この電車の長さは何mか。",
+ thinkingOptions: [
+ "時速を秒速に直し、進んだ距離から橋の長さを引く",
+ "橋の長さを時間で割る",
+ "時速60kmをそのまま84秒で割る",
+ "橋の長さの2倍を求める"
+ ],
+ thinkingAnswer: 0,
+ thinkingReason: "通過算では「電車の長さ＋橋の長さ」が移動距離です。",
+ options: ["200m", "180m", "240m", "150m"],
+ answer: 0,
+ explanation: "時速60km = 分速1000m = 秒速 $\\frac{50}{3}$ m。1分24秒 = 84秒。\n進んだ距離 $= \\frac{50}{3} \\times 84 = 1400$ m。電車の長さ $= 1400 - 1200 = 200$ m。",
+ figureImage: null
+ }
+ ];
+
+ let questions = [];
+ let mockConfigs = [];
+ let historyData = [];
+ let thinkingHistoryData = [];
+ let wrongQuestionIds = [];
+ let selectedAdminQuestionIds = new Set();
+ let misconceptionStats = { CALC: 0, FORMULA: 0, STRATEGY: 0, READING: 0 };
+
+ // 共通実行ステート
+ let currentQuizQuestions = [];
+ let currentQuestionIdx = 0;
+ let quizScore = 0;
+ let thinkingScore = 0;
+ let thinkingTargetCount = 0;
+ let selectedThinkingIdx = null;
+ let selectedAnswerIdx = null;
+ let isThinkingEvaluated = false;
+ let isAnswerSubmitted = false;
+ let pendingConfirmCallback = null;
+
+ let activeQuizMode = "MOCK_EXAM";
+ let activeDetailUnitLabel = "すべての単元";
+ let quizStartTimeMs = null;
+ let quizEndTimeMs = null;
+ let quizTimerInterval = null;
+ let activeSubmissionId = null;
+ let isResultSubmittedToGas = false;
+ let isResultSubmitting = false;
+ let lastQuizResultPayload = null;
+
+ let currentShuffledOptions = [];
+ let currentShuffledCorrectIdx = 0;
+ let currentHasValidThinking = false;
+
+ // 模試モード専用ステート
+ let pendingMockPool = [];
+ let activeMockExamId = "mock_01";
+ let activeMockExamTitle = "第1回 模試";
+ let mockIsSubmitted = false;
+ let mockPreSurveyData = null;
+ let mockPostSurveyData = null;
+ let mockQuestionStates = []; // [{ visited, selectedOptIdx, origCorrectIdx, shuffledOptions, deferredCount, deferHistory, visits:[{enterMs, leaveMs, durationSec}], scratchDataUrl }]
+ let mockActiveVisitStartMs = null;
+ let mockLastSubmitReason = "";
+
+ let uploadedImages = [];
+ let currentEditingFigureImage = null;
+ let cropSourceImgObj = null;
+ let cropRect = null;
+ let isCroppingDrag = false;
+ let cropStartPoint = { x: 0, y: 0 };
+ let scratchCanvas, scratchCtx, isDrawing = false, scratchMode = 'pen';
+ let scratchEraserSize = 24;
+
+ window.addEventListener('DOMContentLoaded', async () => {
+ loadStoredData();
+ loadStudentInfoFromStorage();
+ loadMockConfigsFromStorage();
+ initScratchpad();
+ initDropZone();
+ initCropCanvasEvents();
+ initEditModalPasteListener();
+ refreshAllTaxonomyUI();
+ renderMockConfigAdminUI();
+ updateAnalyticsView();
+ toggleStudentInfoVisibility();
+
+ await syncQuestionsFromCloud(false);
+ await syncMockNoteUrlsFromCloud(false);
+ });
+
+ // =========================================================================
+ // 模試ごとの note解説URL 管理（localStorage + GAS スプレッドシート同期）
+ // =========================================================================
+
+ function loadMockConfigsFromStorage() {
+ const raw = localStorage.getItem(MOCK_CONFIG_STORAGE_KEY);
+ if (raw) {
+ try {
+ const parsed = JSON.parse(raw);
+ if (Array.isArray(parsed) && parsed.length > 0) {
+ mockConfigs = parsed;
+ } else {
+ mockConfigs = [...DEFAULT_MOCK_CONFIGS];
+ }
+ } catch (e) {
+ mockConfigs = [...DEFAULT_MOCK_CONFIGS];
+ }
+ } else {
+ mockConfigs = [...DEFAULT_MOCK_CONFIGS];
+ }
+ refreshMockExamSelectDropdown();
+ }
+
+ function saveMockConfigsToStorage() {
+ localStorage.setItem(MOCK_CONFIG_STORAGE_KEY, JSON.stringify(mockConfigs));
+ refreshMockExamSelectDropdown();
+ renderMockConfigAdminUI();
+ }
+
+ function refreshMockExamSelectDropdown() {
+ const sel = document.getElementById('mock-exam-id-select');
+ if (!sel) return;
+ const prev = sel.value;
+ sel.innerHTML = '';
+ mockConfigs.forEach(cfg => {
+ const opt = document.createElement('option');
+ opt.value = cfg.mockId;
+ opt.textContent = `${cfg.title || cfg.mockId} (${cfg.mockId})`;
+ sel.appendChild(opt);
+ });
+ if ([...sel.options].some(o => o.value === prev)) {
+ sel.value = prev;
+ }
+ }
+
+ function renderMockConfigAdminUI() {
+ const container = document.getElementById('admin-mock-list');
+ if (!container) return;
+ container.innerHTML = '';
+ if (mockConfigs.length === 0) {
+ container.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">登録された模試はありません</div>`;
+ return;
+ }
+ mockConfigs.forEach(cfg => {
+ const row = document.createElement('div');
+ row.className = "flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 text-xs";
+ const urlBadge = cfg.noteUrl
+ ? `<a href="${escapeHtml(cfg.noteUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline truncate max-w-xs inline-block">${escapeHtml(cfg.noteUrl)}</a>`
+ : `<span class="text-slate-500">URL未設定（結果画面のボタン非表示）</span>`;
+
+ row.innerHTML = `
+ <div class="space-y-0.5 min-w-0 flex-1">
+ <div class="font-bold text-slate-100">
+ <span class="px-2 py-0.5 bg-cyan-950 text-cyan-300 border border-cyan-700/60 rounded font-mono mr-1.5">${escapeHtml(cfg.mockId)}</span>
+ ${escapeHtml(cfg.title || cfg.mockId)}
+ </div>
+ <div>${urlBadge}</div>
+ </div>
+ <div class="flex items-center space-x-2 shrink-0">
+ <button type="button" onclick="editMockConfigAdmin('${escapeHtml(cfg.mockId)}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-lg font-semibold">編集</button>
+ <button type="button" onclick="clearMockNoteUrlAdmin('${escapeHtml(cfg.mockId)}')" class="px-2.5 py-1 bg-amber-900/50 hover:bg-amber-800 text-amber-200 border border-amber-700/50 rounded-lg font-semibold">URL削除</button>
+ <button type="button" onclick="deleteMockConfigAdmin('${escapeHtml(cfg.mockId)}')" class="px-2.5 py-1 bg-rose-900/40 hover:bg-rose-800 text-rose-300 border border-rose-700/50 rounded-lg font-semibold">削除</button>
+ </div>
+ `;
+ container.appendChild(row);
+ });
+ }
+
+ function editMockConfigAdmin(mockId) {
+ const cfg = mockConfigs.find(c => c.mockId === mockId);
+ if (!cfg) return;
+ document.getElementById('admin-mock-id-input').value = cfg.mockId;
+ document.getElementById('admin-mock-title-input').value = cfg.title || '';
+ document.getElementById('admin-mock-note-url-input').value = cfg.noteUrl || '';
+ }
+
+ async function saveMockNoteUrlAdmin() {
+ const mockId = document.getElementById('admin-mock-id-input').value.trim();
+ const title = document.getElementById('admin-mock-title-input').value.trim() || mockId;
+ const noteUrl = document.getElementById('admin-mock-note-url-input').value.trim();
+
+ if (!mockId) {
+ showToast("模試IDを入力してください（例: mock_01）", true);
+ return;
+ }
+
+ const idx = mockConfigs.findIndex(c => c.mockId === mockId);
+ if (idx >= 0) {
+ mockConfigs[idx] = { mockId, title, noteUrl };
+ } else {
+ mockConfigs.push({ mockId, title, noteUrl });
+ }
+ saveMockConfigsToStorage();
+
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (!gasUrl) {
+ showToast("端末内に保存しました（GAS URL未設定）");
+ return;
+ }
+
+ try {
+ showToast("スプレッドシート（模試設定）へ保存中...");
+ const res = await fetch(gasUrl, {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({
+ action: "save_mock_config",
+ mockId,
+ title,
+ noteUrl
+ })
+ });
+ if (!res.ok) throw new Error(`HTTPエラー: ${res.status}`);
+ const data = await res.json();
+ if (data.status !== "success") throw new Error(data.message || "保存失敗");
+ showToast(`✓ ${title} (${mockId}) のnote解説URLをスプレッドシートへ保存しました`);
+ } catch (e) {
+ showToast("⚠️ ローカルには保存しましたが、シート保存に失敗しました: " + e.message, true);
+ }
+ }
+
+ async function clearMockNoteUrlAdmin(mockId) {
+ const cfg = mockConfigs.find(c => c.mockId === mockId);
+ if (!cfg) return;
+ cfg.noteUrl = "";
+ saveMockConfigsToStorage();
+ document.getElementById('admin-mock-id-input').value = cfg.mockId;
+ document.getElementById('admin-mock-title-input').value = cfg.title || cfg.mockId;
+ document.getElementById('admin-mock-note-url-input').value = "";
+ await saveMockNoteUrlAdmin();
+ }
+
+ async function deleteMockConfigAdmin(mockId) {
+ showConfirm("模試設定の削除", `模試ID「${mockId}」の設定を削除しますか？`, async () => {
+ mockConfigs = mockConfigs.filter(c => c.mockId !== mockId);
+ saveMockConfigsToStorage();
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (gasUrl) {
+ try {
+ await fetch(gasUrl, {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({ action: "delete_mock_config", mockId })
+ });
+ showToast(`✓ ${mockId} を削除しました`);
+ } catch (e) {
+ showToast("⚠️ シートからの削除に失敗しました", true);
+ }
+ }
+ });
+ }
+
+ async function syncMockNoteUrlsFromCloud(manualTrigger = false) {
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (!gasUrl) return;
+ try {
+ const res = await fetch(`${gasUrl}?action=get_mock_configs`);
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ const list = await res.json();
+ if (Array.isArray(list) && list.length > 0) {
+ mockConfigs = list;
+ saveMockConfigsToStorage();
+ if (manualTrigger) showToast(`✓ スプレッドシートから ${list.length} 件の模試設定を取得しました`);
+ } else if (manualTrigger) {
+ showToast("シート側に模試設定がまだありません", true);
+ }
+ } catch (e) {
+ if (manualTrigger) showToast("模試設定の取得に失敗しました: " + e.message, true);
+ }
+ }
+
+ async function fetchNoteUrlForResult(mockId) {
+ // 1. まずGASから最新値を取得を試みる
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (gasUrl) {
+ try {
+ const res = await fetch(`${gasUrl}?action=get_mock_note_url&mockId=${encodeURIComponent(mockId)}`);
+ if (res.ok) {
+ const data = await res.json();
+ if (data && data.status === "success" && typeof data.noteUrl === "string") {
+ return data.noteUrl.trim();
+ }
+ }
+ } catch (e) {
+ console.warn("GASからnoteURL取得失敗。ローカル設定へフォールバックします。", e);
+ }
+ }
+ // 2. 取得失敗時はローカルキャッシュを参照
+ const localCfg = mockConfigs.find(c => c.mockId === mockId);
+ return localCfg && localCfg.noteUrl ? localCfg.noteUrl.trim() : "";
+ }
+
+ // =========================================================================
+ // 共通ヘルパー（KaTeX・エスケープ・確認モーダル・ID保護）
+ // =========================================================================
+
+ function renderMath(element) {
+ if (!element) return;
+ if (window.renderMathInElement) {
+ renderMathInElement(element, {
+ delimiters: [
+ {left: '$$', right: '$$', display: true},
+ {left: '$', right: '$', display: false},
+ {left: '\\[', right: '\\]', display: true},
+ {left: '\\(', right: '\\)', display: false}
+ ],
+ throwOnError: false
+ });
+ }
+ }
+
+ function escapeHtml(str) {
+ return String(str)
+ .replace(/&/g, "&amp;")
+ .replace(/</g, "&lt;")
+ .replace(/>/g, "&gt;")
+ .replace(/"/g, "&quot;")
+ .replace(/'/g, "&#039;");
+ }
+
+ function showConfirm(title, msg, onConfirm) {
+ document.getElementById('confirm-modal-title').textContent = title;
+ document.getElementById('confirm-modal-msg').textContent = msg;
+ pendingConfirmCallback = onConfirm;
+ document.getElementById('confirm-modal').classList.remove('hidden');
+ }
+
+ function closeConfirmModal(confirmed) {
+ document.getElementById('confirm-modal').classList.add('hidden');
+ if (confirmed && pendingConfirmCallback) pendingConfirmCallback();
+ pendingConfirmCallback = null;
+ }
+
+ function ensureUniqueQuestionIds() {
+ const seen = new Set();
+ let repaired = false;
+ questions.forEach((q, idx) => {
+ if (!q.id || seen.has(q.id)) {
+ q.id = `q_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`;
+ repaired = true;
+ }
+ seen.add(q.id);
+ });
+ if (repaired) localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ }
+
+ // =========================================================================
+ // 生徒情報（10問小テスト・思考プロセス重視モード用）
+ // =========================================================================
+
+ function loadStudentInfoFromStorage() {
+ const raw = localStorage.getItem(STUDENT_STORAGE_KEY);
+ const badge = document.getElementById('student-saved-badge');
+ if (!raw) {
+ if (badge) badge.classList.add('hidden');
+ return;
+ }
+ try {
+ const info = JSON.parse(raw);
+ if (info && typeof info === 'object') {
+ document.getElementById('student-grade-year').value = info.gradeYear || '';
+ document.getElementById('student-class').value = info.classRoom || '';
+ document.getElementById('student-num').value = info.studentNum || '';
+ document.getElementById('student-name').value = info.studentName || '';
+ if (badge && (info.gradeYear || info.classRoom || info.studentNum || info.studentName)) {
+ badge.classList.remove('hidden');
+ }
+ }
+ } catch (e) {}
+ }
+
+ function onStudentInfoInputChange() {
+ const gradeYear = document.getElementById('student-grade-year').value.trim();
+ const classRoom = document.getElementById('student-class').value.trim();
+ const studentNum = document.getElementById('student-num').value.trim();
+ const studentName = document.getElementById('student-name').value.trim();
+ if (gradeYear || classRoom || studentNum || studentName) {
+ localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify({ gradeYear, classRoom, studentNum, studentName }));
+ const badge = document.getElementById('student-saved-badge');
+ if (badge) badge.classList.remove('hidden');
+ }
+ }
+
+ function saveStudentInfoToStorage(showNotification = true) {
+ const gradeYear = document.getElementById('student-grade-year').value.trim();
+ const classRoom = document.getElementById('student-class').value.trim();
+ const studentNum = document.getElementById('student-num').value.trim();
+ const studentName = document.getElementById('student-name').value.trim();
+ if (!gradeYear || !classRoom || !studentNum || !studentName) {
+ if (showNotification) showToast("学年・組・出席番号・氏名をすべて入力してください", true);
+ return false;
+ }
+ localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify({ gradeYear, classRoom, studentNum, studentName }));
+ const badge = document.getElementById('student-saved-badge');
+ if (badge) badge.classList.remove('hidden');
+ if (showNotification) showToast("✓ 生徒情報をこのブラウザに記憶しました");
+ return true;
+ }
+
+ function clearStudentInfoStorage() {
+ showConfirm("生徒情報の削除", "このブラウザに記憶されている学年・組・出席番号・氏名を削除しますか？", () => {
+ localStorage.removeItem(STUDENT_STORAGE_KEY);
+ document.getElementById('student-grade-year').value = '';
+ document.getElementById('student-class').value = '';
+ document.getElementById('student-num').value = '';
+ document.getElementById('student-name').value = '';
+ const badge = document.getElementById('student-saved-badge');
+ if (badge) badge.classList.add('hidden');
+ showToast("記憶されていた生徒情報を削除しました");
+ });
+ }
+
+ function getFormattedGradeClass() {
+ return `${document.getElementById('student-grade-year').value.trim()}${document.getElementById('student-class').value.trim()}`;
+ }
+
+ // =========================================================================
+ // 手助け有効判定 & LaTeX数式正規化
+ // =========================================================================
+
+ function hasValidThinkingConfig(q) {
+ if (!q || !Array.isArray(q.thinkingOptions) || q.thinkingOptions.length === 0) return false;
+ const nonEmptyCount = q.thinkingOptions.filter(opt => typeof opt === 'string' && opt.trim() !== '').length;
+ if (nonEmptyCount === 0) return false;
+ const ans = q.thinkingAnswer;
+ if (ans === null || ans === undefined || ans === '') return false;
+ const ansIdx = Number(ans);
+ if (isNaN(ansIdx) || ansIdx < 0 || ansIdx >= q.thinkingOptions.length) return false;
+ return typeof q.thinkingOptions[ansIdx] === 'string' && q.thinkingOptions[ansIdx].trim() !== '';
+ }
+
+ function parseAiJsonSafely(rawText) {
+ let cleaned = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+ try {
+ return JSON.parse(cleaned);
+ } catch (e1) {
+ return JSON.parse(cleaned.replace(/\\(?!["\\/bfnrtu])/g, '\\\\'));
+ }
+ }
+
+ function convertSlashFractionsInMathSegment(mathBody) {
+ let s = mathBody;
+ s = s.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, '\\frac{$1}{$2}');
+ s = s.replace(/\(([^()]+)\)\s*\/\s*([0-9a-zA-Z\\{}]+)/g, '\\frac{$1}{$2}');
+ s = s.replace(/([0-9a-zA-Z\\{}]+)\s*\/\s*\(([^()]+)\)/g, '\\frac{$1}{$2}');
+ s = s.replace(/(?<![a-zA-Z0-9_\\}])(\\[a-zA-Z]+(?:\{[^{}]*\})*|[0-9a-zA-Z]+)\s*\/\s*(\\[a-zA-Z]+(?:\{[^{}]*\})*|[0-9a-zA-Z]+)(?![a-zA-Z0-9_\\{])/g, '\\frac{$1}{$2}');
+ return s;
+ }
+
+ function normalizeMathText(text) {
+ if (typeof text !== 'string' || !text) return text || '';
+ let s = text.replace(/\x0crac/g, '\\frac').replace(/(^|[^\\a-zA-Z])frac\{/g, '$1\\frac{');
+ s = s.replace(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g, (match) => {
+ if (match.startsWith('$$')) return '$$' + convertSlashFractionsInMathSegment(match.slice(2, -2)) + '$$';
+ return '$' + convertSlashFractionsInMathSegment(match.slice(1, -1)) + '$';
+ });
+ const trimmed = s.trim();
+ if (/^([+-]?)\s*(\d+)\s*\/\s*(\d+)$/.test(trimmed)) {
+ s = trimmed.replace(/^([+-]?)\s*(\d+)\s*\/\s*(\d+)$/, (m, sign, num, den) => `$${sign}\\frac{${num}}{${den}}$`);
+ }
+ return s;
+ }
+
+ function normalizeQuestionMath(q) {
+ if (!q || typeof q !== 'object') return q;
+ q.question = normalizeMathText(q.question);
+ q.explanation = normalizeMathText(q.explanation);
+ if (q.thinkingReason) q.thinkingReason = normalizeMathText(q.thinkingReason);
+ if (Array.isArray(q.options)) q.options = q.options.map(opt => normalizeMathText(opt));
+ if (Array.isArray(q.thinkingOptions)) q.thinkingOptions = q.thinkingOptions.map(opt => normalizeMathText(opt));
+ return q;
+ }
+
+ // =========================================================================
+ // データロード・ストレージ・タクソノミー更新
+ // =========================================================================
+
+ function loadStoredData() {
+ const qData = localStorage.getItem('math_app_questions');
+ if (qData) {
+ try { questions = JSON.parse(qData); } catch(e) { questions = [...DEFAULT_QUESTIONS]; }
+ } else {
+ questions = [...DEFAULT_QUESTIONS];
+ }
+ ensureUniqueQuestionIds();
+
+ const hData = localStorage.getItem('math_app_history');
+ if (hData) try { historyData = JSON.parse(hData); } catch(e) { historyData = []; }
+
+ const thData = localStorage.getItem('math_app_thinking_history');
+ if (thData) try { thinkingHistoryData = JSON.parse(thData); } catch(e) { thinkingHistoryData = []; }
+
+ const wData = localStorage.getItem('math_app_wrong_ids');
+ if (wData) try { wrongQuestionIds = JSON.parse(wData); } catch(e) { wrongQuestionIds = []; }
+
+ const mData = localStorage.getItem('math_app_misconceptions');
+ if (mData) try { misconceptionStats = { ...misconceptionStats, ...JSON.parse(mData) }; } catch(e) {}
+
+ const savedGasUrl = localStorage.getItem('math_app_gas_url') || DEFAULT_GAS_URL;
+ const gasUrlInput = document.getElementById('gas-url-input');
+ if (gasUrlInput) gasUrlInput.value = savedGasUrl;
+ updateGasPlaceholderWarning(savedGasUrl);
+ const geminiKeyInput = document.getElementById('gemini-api-key-input');
+ if (geminiKeyInput) geminiKeyInput.value = localStorage.getItem('math_app_gemini_key') || "";
+
+ const savedModel = localStorage.getItem('math_app_gemini_model');
+ if (savedModel) {
+ const modelSel = document.getElementById('gemini-model-select');
+ if (modelSel && [...modelSel.options].some(o => o.value === savedModel)) modelSel.value = savedModel;
+ }
+ }
+
+ function refreshAllTaxonomyUI() {
+ const localCountEl = document.getElementById('sync-local-count');
+ if (localCountEl) localCountEl.textContent = questions.length;
+ updateUnitSelectOptions();
+ updateTagSelectOptions();
+ updateTaxonomyDatalists();
+ updateAdminTagFilterOptions();
+ onAdminFilterSubjectChange();
+ }
+
+ function updateTaxonomyDatalists() {
+ const units = [...new Set(questions.map(q => q.unit).filter(Boolean))];
+ const tags = [...new Set(questions.map(q => q.tag || q.lessonTag).filter(Boolean))];
+ const unitList = document.getElementById('existing-units-datalist');
+ if (unitList) {
+ unitList.innerHTML = '';
+ units.forEach(u => { const o = document.createElement('option'); o.value = u; unitList.appendChild(o); });
+ }
+ const tagList = document.getElementById('existing-tags-datalist');
+ if (tagList) {
+ tagList.innerHTML = '';
+ tags.forEach(t => { const o = document.createElement('option'); o.value = t; tagList.appendChild(o); });
+ }
+ }
+
+ function saveWrongQuestionIds() {
+ localStorage.setItem('math_app_wrong_ids', JSON.stringify(wrongQuestionIds));
+ updateAnalyticsView();
+ }
+
+ function clearWrongQuestions() {
+ showConfirm("間違い直しリストのリセット", "この端末に保存されている間違い直し問題リストをすべてリセットしますか？", () => {
+ wrongQuestionIds = [];
+ saveWrongQuestionIds();
+ showToast("間違い直しリストをリセットしました");
+ });
+ }
+
+ function saveGasUrl() {
+ const inputEl = document.getElementById('gas-url-input');
+ const url = (inputEl ? inputEl.value.trim() : "") || DEFAULT_GAS_URL;
+ localStorage.setItem('math_app_gas_url', url);
+ if (inputEl) inputEl.value = url;
+ updateGasPlaceholderWarning(url);
+ showToast("GAS Web App URL を保存しました");
+ }
+
+ function updateGasPlaceholderWarning(url) {
+ const warnEl = document.getElementById('gas-placeholder-warning');
+ if (!warnEl) return;
+ if (!url || url.includes("AKfycbz_placeholder")) {
+ warnEl.classList.remove('hidden');
+ } else {
+ warnEl.classList.add('hidden');
+ }
+ }
+
+ function saveGeminiSettings() {
+ localStorage.setItem('math_app_gemini_key', document.getElementById('gemini-api-key-input').value.trim());
+ localStorage.setItem('math_app_gemini_model', document.getElementById('gemini-model-select').value);
+ showToast("Gemini API設定を保存しました");
+ }
+
+ async function fetchAvailableGeminiModels() {
+ const apiKey = document.getElementById('gemini-api-key-input').value.trim();
+ if (!apiKey) return showToast("先に Gemini API Key を入力してください", true);
+ try {
+ showToast("Google APIから利用可能モデルを取得中...");
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ const data = await res.json();
+ const models = (data.models || []).filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'));
+ const selectEl = document.getElementById('gemini-model-select');
+ const currentVal = selectEl.value;
+ selectEl.innerHTML = '';
+ models.forEach(m => {
+ const id = m.name.replace(/^models\//, '');
+ const opt = document.createElement('option');
+ opt.value = id;
+ opt.textContent = m.displayName ? `${id} (${m.displayName})` : id;
+ selectEl.appendChild(opt);
+ });
+ if ([...selectEl.options].some(o => o.value === currentVal)) selectEl.value = currentVal;
+ showToast(`✓ ${models.length} 件の利用可能モデルを取得しました`);
+ } catch (err) {
+ showErrorModal("モデル一覧取得エラー:\n" + err.message);
+ }
+ }
+
+ // =========================================================================
+ // 手書き計算メモパッド（問題ごとの筆跡保持対応）
+ // =========================================================================
+
+ function updateEraserSize(val) {
+ scratchEraserSize = parseInt(val, 10) || 24;
+ const label = document.getElementById('scratch-eraser-size-label');
+ if (label) label.textContent = `${scratchEraserSize}px`;
+ const ring = document.getElementById('eraser-cursor-ring');
+ if (ring) { ring.style.width = `${scratchEraserSize}px`; ring.style.height = `${scratchEraserSize}px`; }
+ }
+
+ function updateEraserCursorPosition(clientX, clientY, visible = true) {
+ const ring = document.getElementById('eraser-cursor-ring');
+ if (!ring) return;
+ if (scratchMode !== 'eraser' || !visible) { ring.classList.add('hidden'); return; }
+ ring.style.width = `${scratchEraserSize}px`;
+ ring.style.height = `${scratchEraserSize}px`;
+ ring.style.left = `${clientX}px`;
+ ring.style.top = `${clientY}px`;
+ ring.classList.remove('hidden');
+ }
+
+ function initScratchpad() {
+ scratchCanvas = document.getElementById('scratch-canvas');
+ if (!scratchCanvas) return;
+ scratchCtx = scratchCanvas.getContext('2d');
+ resizeScratchCanvas();
+
+ scratchCanvas.addEventListener('mousedown', (e) => { updateEraserCursorPosition(e.clientX, e.clientY, true); startDraw(e); });
+ scratchCanvas.addEventListener('mousemove', (e) => { updateEraserCursorPosition(e.clientX, e.clientY, true); draw(e); });
+ scratchCanvas.addEventListener('mouseenter', (e) => { updateEraserCursorPosition(e.clientX, e.clientY, true); });
+ scratchCanvas.addEventListener('mouseup', stopDraw);
+ scratchCanvas.addEventListener('mouseleave', () => { updateEraserCursorPosition(0, 0, false); stopDraw(); });
+
+ scratchCanvas.addEventListener('touchstart', (e) => {
+ const touch = e.touches[0];
+ updateEraserCursorPosition(touch.clientX, touch.clientY, true);
+ scratchCanvas.dispatchEvent(new MouseEvent("mousedown", { clientX: touch.clientX, clientY: touch.clientY }));
+ e.preventDefault();
+ }, { passive: false });
+ scratchCanvas.addEventListener('touchmove', (e) => {
+ const touch = e.touches[0];
+ updateEraserCursorPosition(touch.clientX, touch.clientY, true);
+ scratchCanvas.dispatchEvent(new MouseEvent("mousemove", { clientX: touch.clientX, clientY: touch.clientY }));
+ e.preventDefault();
+ }, { passive: false });
+ scratchCanvas.addEventListener('touchend', () => { updateEraserCursorPosition(0, 0, false); stopDraw(); });
+ scratchCanvas.addEventListener('touchcancel', () => { updateEraserCursorPosition(0, 0, false); stopDraw(); });
+ }
+
+ function resizeScratchCanvas() {
+ if (!scratchCanvas) return;
+ const tempImg = (scratchCanvas.width > 0 && scratchCanvas.height > 0) ? scratchCanvas.toDataURL() : null;
+ scratchCanvas.width = scratchCanvas.clientWidth || 600;
+ scratchCanvas.height = scratchCanvas.clientHeight || 200;
+ if (tempImg) {
+ const img = new Image();
+ img.onload = () => scratchCtx.drawImage(img, 0, 0, scratchCanvas.width, scratchCanvas.height);
+ img.src = tempImg;
+ }
+ }
+
+ function saveCurrentScratchpadForMock(idx) {
+ if (activeQuizMode !== 'MOCK_EXAM' || !mockQuestionStates[idx] || !scratchCanvas) return;
+ if (scratchCanvas.width > 0 && scratchCanvas.height > 0) {
+ mockQuestionStates[idx].scratchDataUrl = scratchCanvas.toDataURL();
+ }
+ }
+
+ function restoreScratchpadForMock(idx) {
+ if (!scratchCtx || !scratchCanvas) return;
+ scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+ const label = document.getElementById('scratchpad-q-label');
+ if (label) label.textContent = `(第${idx + 1}問)`;
+ if (activeQuizMode === 'MOCK_EXAM' && mockQuestionStates[idx] && mockQuestionStates[idx].scratchDataUrl) {
+ const img = new Image();
+ img.onload = () => scratchCtx.drawImage(img, 0, 0, scratchCanvas.width, scratchCanvas.height);
+ img.src = mockQuestionStates[idx].scratchDataUrl;
+ }
+ }
+
+ function startDraw(e) {
+ isDrawing = true;
+ const rect = scratchCanvas.getBoundingClientRect();
+ const x = e.clientX - rect.left;
+ const y = e.clientY - rect.top;
+ scratchCtx.beginPath();
+ scratchCtx.moveTo(x, y);
+ scratchCtx.lineWidth = scratchMode === 'eraser' ? scratchEraserSize : 2;
+ scratchCtx.strokeStyle = scratchMode === 'eraser' ? '#0f172a' : '#818cf8';
+ scratchCtx.lineCap = 'round';
+ scratchCtx.lineJoin = 'round';
+ scratchCtx.lineTo(x + 0.01, y + 0.01);
+ scratchCtx.stroke();
+ }
+
+ function draw(e) {
+ if (!isDrawing) return;
+ const rect = scratchCanvas.getBoundingClientRect();
+ const x = e.clientX - rect.left;
+ const y = e.clientY - rect.top;
+ scratchCtx.lineWidth = scratchMode === 'eraser' ? scratchEraserSize : 2;
+ scratchCtx.strokeStyle = scratchMode === 'eraser' ? '#0f172a' : '#818cf8';
+ scratchCtx.lineCap = 'round';
+ scratchCtx.lineJoin = 'round';
+ scratchCtx.lineTo(x, y);
+ scratchCtx.stroke();
+ }
+
+ function stopDraw() {
+ isDrawing = false;
+ if (activeQuizMode === 'MOCK_EXAM' && !mockIsSubmitted) {
+ saveCurrentScratchpadForMock(currentQuestionIdx);
+ }
+ }
+
+ function toggleScratchpad() {
+ const wrapper = document.getElementById('scratchpad-wrapper');
+ wrapper.classList.toggle('hidden');
+ if (!wrapper.classList.contains('hidden')) {
+ resizeScratchCanvas();
+ restoreScratchpadForMock(currentQuestionIdx);
+ } else {
+ updateEraserCursorPosition(0, 0, false);
+ }
+ }
+
+ function setScratchMode(mode) {
+ scratchMode = mode;
+ document.getElementById('scratch-pen-btn').className = mode === 'pen' ? 'px-2.5 py-1 bg-indigo-600 text-white rounded text-[11px] font-medium transition-colors' : 'px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-[11px] font-medium transition-colors';
+ document.getElementById('scratch-eraser-btn').className = mode === 'eraser' ? 'px-2.5 py-1 bg-rose-600 text-white rounded text-[11px] font-medium transition-colors' : 'px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-[11px] font-medium transition-colors';
+ const sizeControl = document.getElementById('eraser-size-control');
+ if (sizeControl) {
+ if (mode === 'eraser') {
+ sizeControl.classList.remove('hidden'); sizeControl.classList.add('flex');
+ scratchCanvas.style.cursor = 'none';
+ } else {
+ sizeControl.classList.add('hidden'); sizeControl.classList.remove('flex');
+ scratchCanvas.style.cursor = 'crosshair';
+ updateEraserCursorPosition(0, 0, false);
+ }
+ }
+ }
+
+ function clearScratchpad() {
+ if (scratchCtx && scratchCanvas) {
+ scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+ if (activeQuizMode === 'MOCK_EXAM' && mockQuestionStates[currentQuestionIdx]) {
+ mockQuestionStates[currentQuestionIdx].scratchDataUrl = null;
+ }
+ }
+ }
+
+ // =========================================================================
+ // タイマー管理（模試：30分カウントダウン / 小テスト：経過時間）
+ // =========================================================================
+
+ function formatElapsedSeconds(totalSeconds) {
+ const sec = Math.max(0, Math.floor(totalSeconds));
+ const mins = Math.floor(sec / 60);
+ const remSec = sec % 60;
+ return `${mins}分${String(remSec).padStart(2, '0')}秒`;
+ }
+
+ function formatTimerBadge(totalSeconds) {
+ const sec = Math.max(0, Math.floor(totalSeconds));
+ const mins = Math.floor(sec / 60);
+ const remSec = sec % 60;
+ return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+ }
+
+ function startQuizTimer(isCountdown = false, limitSeconds = MOCK_LIMIT_SECONDS) {
+ stopQuizTimer();
+ quizStartTimeMs = Date.now();
+ quizEndTimeMs = null;
+ const badge = document.getElementById('quiz-timer-badge');
+ const labelEl = document.getElementById('quiz-timer-label');
+ const textEl = document.getElementById('quiz-timer-text');
+ if (badge && textEl) {
+ badge.classList.remove('hidden');
+ if (labelEl) labelEl.textContent = isCountdown ? "残り " : "";
+ textEl.textContent = isCountdown ? formatTimerBadge(limitSeconds) : "00:00";
+ badge.className = isCountdown
+ ? "px-3 py-1 bg-slate-900 text-cyan-300 border border-cyan-500/60 rounded-lg text-xs font-mono font-bold"
+ : "px-2.5 py-1 bg-slate-900 text-emerald-300 border border-emerald-600/50 rounded-lg text-xs font-mono";
+ }
+
+ quizTimerInterval = setInterval(() => {
+ if (!quizStartTimeMs) return;
+ const elapsedSec = Math.floor((Date.now() - quizStartTimeMs) / 1000);
+ if (isCountdown) {
+ const remainSec = Math.max(0, limitSeconds - elapsedSec);
+ if (textEl) textEl.textContent = formatTimerBadge(remainSec);
+ if (remainSec <= 300 && badge) {
+ badge.className = "px-3 py-1 bg-rose-950 text-rose-300 border border-rose-500 rounded-lg text-xs font-mono font-bold animate-pulse";
+ }
+ if (remainSec <= 0) {
+ stopQuizTimer();
+ submitMockExam("制限時間終了のため自動提出しました");
+ }
+ } else {
+ if (textEl) textEl.textContent = formatTimerBadge(elapsedSec);
+ }
+ }, 500);
+ }
+
+ function stopQuizTimer() {
+ if (quizTimerInterval) { clearInterval(quizTimerInterval); quizTimerInterval = null; }
+ const badge = document.getElementById('quiz-timer-badge');
+ if (badge) badge.classList.add('hidden');
+ }
+
+ // =========================================================================
+ // 演習・模試開始フロー
+ // =========================================================================
+
+ function startQuiz() {
+ const subject = document.getElementById('quiz-subject-select')?.value || 'ALL';
+ const unit = document.getElementById('quiz-unit-select')?.value || 'ALL';
+ const tag = document.getElementById('quiz-tag-select')?.value || 'ALL';
+ const diff = document.getElementById('quiz-diff-select')?.value || 'ALL';
+ const mode = document.getElementById('quiz-mode-select')?.value || 'MOCK_EXAM';
+
+ if (mode === 'TEST_10' || mode === 'THINKING_CHECK') {
+ const gradeYear = document.getElementById('student-grade-year').value.trim();
+ const classRoom = document.getElementById('student-class').value.trim();
+ const num = document.getElementById('student-num').value.trim();
+ const name = document.getElementById('student-name').value.trim();
+ if (!gradeYear || !classRoom || !num || !name) {
+ showToast("このモードでは学年・組・出席番号・氏名の入力が必須です", true);
+ return;
+ }
+ saveStudentInfoToStorage(false);
+ }
+
+ let pool = questions.filter(q => {
+ if (subject !== 'ALL' && q.subject !== subject) return false;
+ if (unit !== 'ALL' && q.unit !== unit) return false;
+ if (tag !== 'ALL' && (q.tag || q.lessonTag) !== tag) return false;
+ if (diff !== 'ALL' && String(q.difficulty) !== String(diff)) return false;
+ return true;
+ });
+
+ if (mode === 'RETRY') {
+ pool = pool.filter(q => wrongQuestionIds.includes(q.id));
+ if (pool.length === 0) return showToast("選択された条件に該当する「間違い直し対象の問題」はありません", true);
+ }
+
+ if (pool.length === 0) return showToast("該当する問題が見つかりません", true);
+
+ const uniqueMap = new Map();
+ pool.forEach(item => { if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item); });
+ pool = Array.from(uniqueMap.values()).sort(() => Math.random() - 0.5);
+
+ activeQuizMode = mode;
+ activeDetailUnitLabel = (unit === 'ALL') ? 'すべての単元' : unit;
+ activeSubmissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+ isResultSubmittedToGas = false;
+ isResultSubmitting = false;
+ lastQuizResultPayload = null;
+
+ // 模試モード：先に事前アンケート＆受験案内を表示（時計はまだ動かさない）
+ if (mode === 'MOCK_EXAM') {
+ pendingMockPool = pool.slice(0, 10);
+ const sel = document.getElementById('mock-exam-id-select');
+ activeMockExamId = sel ? sel.value : 'mock_01';
+ const cfg = mockConfigs.find(c => c.mockId === activeMockExamId);
+ activeMockExamTitle = cfg ? (cfg.title || cfg.mockId) : activeMockExamId;
+
+ document.getElementById('pre-survey-exam-badge').textContent = activeMockExamTitle;
+ document.getElementById('mock-guide-total-count').textContent = pendingMockPool.length;
+ resetPreSurveyInputs();
+
+ document.getElementById('quiz-setup-card').classList.add('hidden');
+ document.getElementById('quiz-result-card').classList.add('hidden');
+ document.getElementById('quiz-active-card').classList.add('hidden');
+ document.getElementById('mock-pre-survey-card').classList.remove('hidden');
+ return;
+ }
+
+ if (mode === 'TEST_10' || mode === 'THINKING_CHECK') pool = pool.slice(0, 10);
+
+ currentQuizQuestions = pool;
+ currentQuestionIdx = 0;
+ quizScore = 0;
+ thinkingScore = 0;
+ thinkingTargetCount = 0;
+
+ if (mode === 'TEST_10') startQuizTimer(false);
+ else { stopQuizTimer(); quizStartTimeMs = null; quizEndTimeMs = null; }
+
+ document.getElementById('quiz-setup-card').classList.add('hidden');
+ document.getElementById('quiz-result-card').classList.add('hidden');
+ document.getElementById('mock-pre-survey-card').classList.add('hidden');
+ document.getElementById('quiz-active-card').classList.remove('hidden');
+
+ renderCurrentQuestion();
+ }
+
+ function resetPreSurveyInputs() {
+ document.querySelectorAll('input[name="pre-q1"], input[name="pre-q2"], input[name="pre-q3"], input[name="pre-q4"]').forEach(el => { el.checked = false; });
+ }
+
+ function cancelMockSetup() {
+ document.getElementById('mock-pre-survey-card').classList.add('hidden');
+ document.getElementById('quiz-setup-card').classList.remove('hidden');
+ }
+
+ function startMockExamNow(skipped) {
+ if (skipped) {
+ mockPreSurveyData = { skipped: true, q1: "", q2: "", q3: "", q4: [] };
+ } else {
+ const q1 = document.querySelector('input[name="pre-q1"]:checked')?.value || "";
+ const q2 = document.querySelector('input[name="pre-q2"]:checked')?.value || "";
+ const q3 = document.querySelector('input[name="pre-q3"]:checked')?.value || "";
+ const q4 = Array.from(document.querySelectorAll('input[name="pre-q4"]:checked')).map(el => el.value);
+ mockPreSurveyData = { skipped: false, q1, q2, q3, q4 };
+ }
+
+ currentQuizQuestions = pendingMockPool;
+ currentQuestionIdx = 0;
+ quizScore = 0;
+ mockIsSubmitted = false;
+ mockPostSurveyData = null;
+ mockLastSubmitReason = "";
+
+ // 各問のステートを初期化（選択肢のシャッフルも固定）
+ mockQuestionStates = currentQuizQuestions.map(q => {
+ const origOpts = q.options || [];
+ const origAns = q.answer || 0;
+ const mapped = origOpts.map((text, idx) => ({ text, isCorrect: idx === origAns }));
+ mapped.sort(() => Math.random() - 0.5);
+ return {
+ visited: false,
+ selectedOptIdx: null,
+ origCorrectIdx: mapped.findIndex(m => m.isCorrect),
+ shuffledOptions: mapped.map(m => m.text),
+ deferredCount: 0,
+ deferHistory: [],
+ visits: [], // { enterMs, leaveMs, durationSec }
+ scratchDataUrl: null
+ };
+ });
+
+ document.getElementById('mock-pre-survey-card').classList.add('hidden');
+ document.getElementById('quiz-active-card').classList.remove('hidden');
+
+ // 模試開始時点で最初の問題を表示＆計測開始
+ startQuizTimer(true, MOCK_LIMIT_SECONDS);
+ enterMockQuestion(0);
+ }
+
+ // =========================================================================
+ // 模試中の移動・後回し・滞在時間記録
+ // =========================================================================
+
+ function closeCurrentMockVisit() {
+ if (activeQuizMode !== 'MOCK_EXAM' || mockIsSubmitted) return;
+ if (mockActiveVisitStartMs === null) return;
+ const now = Date.now();
+ const durSec = Math.max(0, (now - mockActiveVisitStartMs) / 1000);
+ const st = mockQuestionStates[currentQuestionIdx];
+ if (st) {
+ st.visits.push({ enterMs: mockActiveVisitStartMs, leaveMs: now, durationSec: durSec });
+ }
+ mockActiveVisitStartMs = null;
+ saveCurrentScratchpadForMock(currentQuestionIdx);
+ }
+
+ function enterMockQuestion(idx) {
+ if (idx < 0 || idx >= currentQuizQuestions.length) return;
+ currentQuestionIdx = idx;
+ const st = mockQuestionStates[idx];
+ st.visited = true;
+ mockActiveVisitStartMs = Date.now();
+ renderCurrentQuestion();
+ restoreScratchpadForMock(idx);
+ renderMockNavPanel();
+ }
+
+ function navigateMockQuestion(targetIdx) {
+ if (activeQuizMode !== 'MOCK_EXAM' || mockIsSubmitted) return;
+ if (targetIdx < 0 || targetIdx >= currentQuizQuestions.length || targetIdx === currentQuestionIdx) return;
+ closeCurrentMockVisit();
+ enterMockQuestion(targetIdx);
+ }
+
+ function deferMockQuestion() {
+ if (activeQuizMode !== 'MOCK_EXAM' || mockIsSubmitted) return;
+ const st = mockQuestionStates[currentQuestionIdx];
+ st.deferredCount += 1;
+ st.deferHistory.push(new Date().toISOString());
+ showToast(`第${currentQuestionIdx + 1}問に「あとで解く」の印を付けました（${st.deferredCount}回目）`);
+
+ // 次の問題へ移動（最後の問題なら問題一覧を維持したまま更新）
+ if (currentQuestionIdx < currentQuizQuestions.length - 1) {
+ closeCurrentMockVisit();
+ enterMockQuestion(currentQuestionIdx + 1);
+ } else {
+ renderMockNavPanel();
+ }
+ }
+
+ function renderMockNavPanel() {
+ const panel = document.getElementById('mock-question-nav-panel');
+ const container = document.getElementById('mock-nav-buttons');
+ if (!panel || !container) return;
+ if (activeQuizMode !== 'MOCK_EXAM') { panel.classList.add('hidden'); return; }
+ panel.classList.remove('hidden');
+ container.innerHTML = '';
+
+ mockQuestionStates.forEach((st, idx) => {
+ const btn = document.createElement('button');
+ btn.type = "button";
+ let colorClass = "bg-slate-700 text-slate-300 border-slate-600"; // 未着手
+ if (st.selectedOptIdx !== null) colorClass = "bg-emerald-600/80 text-white border-emerald-400"; // 解答済み
+ else if (st.visited) colorClass = "bg-amber-600/80 text-white border-amber-400"; // 未解答(閲覧済)
+
+ const activeRing = (idx === currentQuestionIdx) ? "ring-2 ring-cyan-300 scale-105" : "";
+ const flagHtml = st.deferredCount > 0 ? `<i class="fa-solid fa-flag text-rose-300 ml-1 text-[10px]"></i>` : "";
+
+ btn.className = `px-3 py-1.5 rounded-lg border text-xs font-bold transition-all flex items-center ${colorClass} ${activeRing}`;
+ btn.innerHTML = `<span>${idx + 1}</span>${flagHtml}`;
+ btn.onclick = () => navigateMockQuestion(idx);
+ container.appendChild(btn);
+ });
+
+ const prevBtn = document.getElementById('mock-prev-btn');
+ const nextBtn = document.getElementById('mock-next-btn');
+ if (prevBtn) prevBtn.disabled = currentQuestionIdx <= 0;
+ if (nextBtn) nextBtn.disabled = currentQuestionIdx >= currentQuizQuestions.length - 1;
+ }
+
+ function confirmSubmitMockExam() {
+ if (mockIsSubmitted) return;
+ const unansweredCount = mockQuestionStates.filter(st => st.selectedOptIdx === null).length;
+ const msg = unansweredCount > 0
+ ? `未解答・未着手の問題が ${unansweredCount} 問あります。このまま提出して採点しますか？提出後は解答を変更できません。`
+ : "すべての問題に解答済みです。模試を提出して採点しますか？提出後は解答を変更できません。";
+ showConfirm("模試の提出確認", msg, () => submitMockExam("手動提出"));
+ }
+
+ function submitMockExam(reasonText = "") {
+ if (mockIsSubmitted) return; // 二重採点防止
+ mockIsSubmitted = true;
+ mockLastSubmitReason = reasonText;
+ closeCurrentMockVisit();
+ quizEndTimeMs = Date.now();
+ stopQuizTimer();
+
+ // 採点
+ let score = 0;
+ mockQuestionStates.forEach((st, idx) => {
+ const isCorrect = (st.selectedOptIdx !== null && st.selectedOptIdx === st.origCorrectIdx);
+ if (isCorrect) score++;
+ const q = currentQuizQuestions[idx];
+ historyData.push({
+ date: new Date().toISOString(),
+ subject: q.subject,
+ unit: q.unit,
+ isCorrect
+ });
+ if (!isCorrect && q.id && !wrongQuestionIds.includes(q.id)) {
+ wrongQuestionIds.push(q.id);
+ }
+ });
+ quizScore = score;
+ localStorage.setItem('math_app_history', JSON.stringify(historyData));
+ saveWrongQuestionIds();
+ finishQuiz();
+ }
+
+ // =========================================================================
+ // 問題描画・解答選択（通常・模試共通）
+ // =========================================================================
+
+ function updateSubmitButtonState() {
+ const submitBtn = document.getElementById('submit-answer-btn');
+ if (!submitBtn || isAnswerSubmitted) return;
+ const needThinking = (activeQuizMode === 'THINKING_CHECK' && currentHasValidThinking);
+ const isReady = (selectedAnswerIdx !== null) && (!needThinking || isThinkingEvaluated);
+ if (isReady) {
+ submitBtn.disabled = false;
+ submitBtn.className = "w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 opacity-100 cursor-pointer scale-105";
+ } else {
+ submitBtn.disabled = true;
+ submitBtn.className = "w-full sm:w-auto px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center space-x-2 opacity-40 cursor-not-allowed";
+ }
+ }
+
+ function renderCurrentQuestion() {
+ const q = normalizeQuestionMath(currentQuizQuestions[currentQuestionIdx]);
+ const mode = activeQuizMode;
+ const isMock = (mode === 'MOCK_EXAM');
+
+ document.getElementById('normal-submit-wrapper').classList.toggle('hidden', isMock);
+ document.getElementById('mock-action-bar').classList.toggle('hidden', !isMock);
+ document.getElementById('mock-question-nav-panel').classList.toggle('hidden', !isMock);
+
+ if (isMock) {
+ const st = mockQuestionStates[currentQuestionIdx];
+ selectedAnswerIdx = st.selectedOptIdx;
+ currentShuffledOptions = st.shuffledOptions;
+ currentShuffledCorrectIdx = st.origCorrectIdx;
+ } else {
+ selectedThinkingIdx = null;
+ selectedAnswerIdx = null;
+ isThinkingEvaluated = false;
+ isAnswerSubmitted = false;
+ currentHasValidThinking = hasValidThinkingConfig(q);
+ updateSubmitButtonState();
+ }
+
+ document.getElementById('quiz-progress-badge').textContent = `第 ${currentQuestionIdx + 1} 問 / ${currentQuizQuestions.length}`;
+ document.getElementById('quiz-subject-badge').textContent = q.subject || '数的推理';
+ document.getElementById('quiz-unit-badge').textContent = q.unit || '単元';
+
+ const tagBadge = document.getElementById('quiz-tag-badge');
+ if (q.tag || q.lessonTag) { tagBadge.textContent = q.tag || q.lessonTag; tagBadge.classList.remove('hidden'); }
+ else tagBadge.classList.add('hidden');
+ document.getElementById('quiz-diff-badge').textContent = `★${q.difficulty || 1}`;
+
+ const qTextEl = document.getElementById('question-text');
+ qTextEl.textContent = q.question;
+ renderMath(qTextEl);
+
+ const figureBox = document.getElementById('question-figure-box');
+ const figureImg = document.getElementById('question-figure-img');
+ if (q.figureImage) { figureImg.src = q.figureImage; figureBox.classList.remove('hidden'); }
+ else { figureImg.src = ''; figureBox.classList.add('hidden'); }
+
+ // 思考ステップ
+ const thinkingBox = document.getElementById('thinking-process-box');
+ const thinkingContainer = document.getElementById('thinking-options-container');
+ const thinkingInstantFeedback = document.getElementById('thinking-instant-feedback');
+ const finalAnsLabel = document.getElementById('final-answer-label');
+ thinkingContainer.innerHTML = '';
+ if (thinkingInstantFeedback) { thinkingInstantFeedback.innerHTML = ''; thinkingInstantFeedback.classList.add('hidden'); }
+
+ if (mode === 'THINKING_CHECK' && currentHasValidThinking) {
+ thinkingBox.classList.remove('hidden');
+ finalAnsLabel.classList.remove('hidden');
+ q.thinkingOptions.forEach((optText, idx) => {
+ if (typeof optText !== 'string' || optText.trim() === '') return;
+ const btn = document.createElement('button');
+ btn.dataset.origIdx = String(idx);
+ btn.className = "w-full text-left p-3 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-200 transition-all flex items-center justify-between group";
+ btn.innerHTML = `<div class="flex items-center space-x-2.5"><span class="w-6 h-6 rounded-full bg-slate-800 text-amber-300 flex items-center justify-center text-xs font-bold shrink-0">${idx + 1}</span><span>${escapeHtml(optText)}</span></div><i class="fa-regular fa-circle text-xs text-slate-600 shrink-0 ml-2"></i>`;
+ btn.onclick = () => selectThinkingOption(idx);
+ thinkingContainer.appendChild(btn);
+ });
+ renderMath(thinkingContainer);
+ } else {
+ thinkingBox.classList.add('hidden');
+ finalAnsLabel.classList.add('hidden');
+ }
+
+ // 最終解答選択肢
+ if (!isMock) {
+ const originalOptions = q.options || [];
+ const origCorrectIdx = q.answer || 0;
+ const mapped = originalOptions.map((opt, idx) => ({ text: opt, isCorrect: idx === origCorrectIdx }));
+ mapped.sort(() => Math.random() - 0.5);
+ currentShuffledOptions = mapped.map(item => item.text);
+ currentShuffledCorrectIdx = mapped.findIndex(item => item.isCorrect);
+ }
+
+ const optionsContainer = document.getElementById('options-container');
+ optionsContainer.innerHTML = '';
+ currentShuffledOptions.forEach((optText, idx) => {
+ const isSelected = (selectedAnswerIdx === idx);
+ const btn = document.createElement('button');
+ btn.id = `option-btn-${idx}`;
+ btn.className = isSelected
+ ? "option-btn w-full text-left p-4 bg-indigo-950/90 border-2 border-indigo-500 rounded-xl text-sm font-semibold text-indigo-100 flex items-center justify-between shadow-lg"
+ : "option-btn w-full text-left p-4 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-xl text-sm font-medium text-slate-100 transition-all flex items-center justify-between group";
+ btn.innerHTML = `
+ <div class="flex items-center space-x-3">
+ <span class="w-6 h-6 rounded-full ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'} flex items-center justify-center text-xs font-bold shrink-0">${idx + 1}</span>
+ <span>${escapeHtml(optText)}</span>
+ </div>
+ <i class="${isSelected ? 'fa-solid fa-circle-dot text-indigo-400' : 'fa-regular fa-circle text-slate-600'} text-xs shrink-0 ml-2"></i>
+ `;
+ btn.onclick = () => selectAnswerOption(idx);
+ optionsContainer.appendChild(btn);
+ });
+ renderMath(optionsContainer);
+
+ const simBtn = document.getElementById('generate-similar-btn');
+ if (simBtn) simBtn.classList.toggle('hidden', mode === 'TEST_10' || mode === 'THINKING_CHECK' || isMock);
+
+ document.getElementById('explanation-box').classList.add('hidden');
+ document.getElementById('thinking-result-banner').classList.add('hidden');
+ document.getElementById('misconception-diagnosis-box').classList.add('hidden');
+ }
+
+ function selectThinkingOption(origIdx) {
+ if (isAnswerSubmitted || isThinkingEvaluated) return;
+ const q = currentQuizQuestions[currentQuestionIdx];
+ const correctThinkingIdx = Number(q.thinkingAnswer);
+ const isThinkingCorrect = (origIdx === correctThinkingIdx);
+ selectedThinkingIdx = origIdx;
+ isThinkingEvaluated = true;
+ const earnedPoint = isThinkingCorrect ? 1 : 0;
+ thinkingScore += earnedPoint;
+ thinkingTargetCount += 1;
+ thinkingHistoryData.push({ date: new Date().toISOString(), questionId: q.id, subject: q.subject, unit: q.unit, point: earnedPoint, isCorrect: isThinkingCorrect });
+ localStorage.setItem('math_app_thinking_history', JSON.stringify(thinkingHistoryData));
+
+ const container = document.getElementById('thinking-options-container');
+ Array.from(container.children).forEach((btn) => {
+ const btnOrigIdx = parseInt(btn.dataset.origIdx, 10);
+ const icon = btn.querySelector('i');
+ btn.disabled = true;
+ if (btnOrigIdx === correctThinkingIdx) {
+ btn.className = "w-full text-left p-3 bg-emerald-950/80 border-2 border-emerald-500 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 flex items-center justify-between shadow";
+ if (icon) icon.className = "fa-solid fa-circle-check text-emerald-400 text-sm shrink-0 ml-2";
+ } else if (btnOrigIdx === origIdx && !isThinkingCorrect) {
+ btn.className = "w-full text-left p-3 bg-rose-950/80 border-2 border-rose-500 rounded-xl text-xs sm:text-sm font-semibold text-rose-200 flex items-center justify-between";
+ if (icon) icon.className = "fa-solid fa-circle-xmark text-rose-400 text-sm shrink-0 ml-2";
+ } else {
+ btn.className = "w-full text-left p-3 bg-slate-900/40 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-500 opacity-50 flex items-center justify-between";
+ }
+ });
+ updateSubmitButtonState();
+ }
+
+ function selectAnswerOption(idx) {
+ if (activeQuizMode === 'MOCK_EXAM') {
+ if (mockIsSubmitted) return;
+ selectedAnswerIdx = idx;
+ mockQuestionStates[currentQuestionIdx].selectedOptIdx = idx;
+ renderMockNavPanel();
+ } else {
+ if (isAnswerSubmitted) return;
+ selectedAnswerIdx = idx;
+ updateSubmitButtonState();
+ }
+
+ const container = document.getElementById('options-container');
+ Array.from(container.children).forEach((btn, i) => {
+ if (i === idx) {
+ btn.className = "option-btn w-full text-left p-4 bg-indigo-950/90 border-2 border-indigo-500 rounded-xl text-sm font-semibold text-indigo-100 flex items-center justify-between shadow-lg";
+ btn.querySelector('i').className = "fa-solid fa-circle-dot text-indigo-400 text-xs shrink-0 ml-2";
+ } else {
+ btn.className = "option-btn w-full text-left p-4 bg-slate-900/40 border border-slate-800/80 rounded-xl text-sm font-medium text-slate-400 transition-all flex items-center justify-between opacity-70";
+ btn.querySelector('i').className = "fa-regular fa-circle text-xs text-slate-600 shrink-0 ml-2";
+ }
+ });
+ }
+
+ function submitAnswer() {
+ if (selectedAnswerIdx === null || isAnswerSubmitted) return;
+ const q = currentQuizQuestions[currentQuestionIdx];
+ const mode = activeQuizMode;
+ const isThinkingScored = (mode === 'THINKING_CHECK' && currentHasValidThinking);
+ if (isThinkingScored && !isThinkingEvaluated) return showToast("先に思考ステップの解法方針を選択してください", true);
+ isAnswerSubmitted = true;
+ if (mode === 'TEST_10' && currentQuestionIdx === currentQuizQuestions.length - 1) { quizEndTimeMs = Date.now(); stopQuizTimer(); }
+
+ const submitBtn = document.getElementById('submit-answer-btn');
+ submitBtn.disabled = true;
+ submitBtn.className = "w-full sm:w-auto px-8 py-3 bg-slate-700 text-slate-400 font-bold rounded-xl flex items-center justify-center space-x-2 opacity-50 cursor-not-allowed";
+
+ const isCorrect = selectedAnswerIdx === currentShuffledCorrectIdx;
+ if (isCorrect) quizScore++;
+
+ const removeOnCorrect = document.getElementById('remove-on-correct-check').checked;
+ const removeOnAttempt = document.getElementById('remove-on-attempt-check').checked;
+ if (!isCorrect && q.id && !wrongQuestionIds.includes(q.id)) { wrongQuestionIds.push(q.id); saveWrongQuestionIds(); }
+ else if (isCorrect && removeOnCorrect) {
+ const wIdx = wrongQuestionIds.indexOf(q.id);
+ if (wIdx !== -1) { wrongQuestionIds.splice(wIdx, 1); saveWrongQuestionIds(); }
+ }
+ if (removeOnAttempt) {
+ const wIdx = wrongQuestionIds.indexOf(q.id);
+ if (wIdx !== -1) { wrongQuestionIds.splice(wIdx, 1); saveWrongQuestionIds(); }
+ }
+
+ const container = document.getElementById('options-container');
+ Array.from(container.children).forEach((btn, i) => {
+ if (i === currentShuffledCorrectIdx) {
+ btn.className = "option-btn w-full text-left p-4 bg-emerald-950/80 border-2 border-emerald-500 rounded-xl text-sm font-semibold text-emerald-200 flex items-center justify-between shadow";
+ btn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-400 text-sm shrink-0 ml-2";
+ } else if (i === selectedAnswerIdx && !isCorrect) {
+ btn.className = "option-btn w-full text-left p-4 bg-rose-950/80 border-2 border-rose-500 rounded-xl text-sm font-semibold text-rose-200 flex items-center justify-between";
+ btn.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-400 text-sm shrink-0 ml-2";
+ } else {
+ btn.className = "option-btn w-full text-left p-4 bg-slate-900/40 border border-slate-800 rounded-xl text-sm text-slate-500 opacity-40";
+ }
+ });
+
+ const expBox = document.getElementById('explanation-box');
+ const resultBanner = document.getElementById('answer-result-banner');
+ const expText = document.getElementById('explanation-text');
+ if (isCorrect) {
+ resultBanner.className = "font-bold text-base text-emerald-400 flex items-center space-x-2";
+ resultBanner.innerHTML = `<i class="fa-solid fa-circle-check text-xl"></i><span>最終解答：正解です！（+1点）</span>`;
+ } else {
+ resultBanner.className = "font-bold text-base text-rose-400 flex items-center space-x-2";
+ resultBanner.innerHTML = `<i class="fa-solid fa-circle-xmark text-xl"></i><span>最終解答：不正解（0点 / 正解: 選択肢 ${currentShuffledCorrectIdx + 1}）</span>`;
+ document.getElementById('misconception-diagnosis-box').classList.remove('hidden');
+ }
+ expText.textContent = q.explanation || "解説が登録されていません。";
+ renderMath(expText);
+ expBox.classList.remove('hidden');
+
+ historyData.push({ date: new Date().toISOString(), subject: q.subject, unit: q.unit, isCorrect });
+ localStorage.setItem('math_app_history', JSON.stringify(historyData));
+ updateAnalyticsView();
+ }
+
+ function recordMisconception(cause) {
+ if (misconceptionStats[cause] !== undefined) misconceptionStats[cause]++;
+ localStorage.setItem('math_app_misconceptions', JSON.stringify(misconceptionStats));
+ showToast("つまずき理由を記録しました");
+ document.getElementById('misconception-diagnosis-box').classList.add('hidden');
+ updateAnalyticsView();
+ }
+
+ function nextQuestion() {
+ if (currentQuestionIdx < currentQuizQuestions.length - 1) { currentQuestionIdx++; renderCurrentQuestion(); }
+ else finishQuiz();
+ }
+
+ // =========================================================================
+ // 結果画面（模試の全問時間配分・note解説URL・事後アンケート含む）
+ // =========================================================================
+
+ async function finishQuiz() {
+ stopQuizTimer();
+ document.getElementById('quiz-active-card').classList.add('hidden');
+ document.getElementById('quiz-result-card').classList.remove('hidden');
+
+ const total = currentQuizQuestions.length;
+ const mode = activeQuizMode;
+ const isMock = (mode === 'MOCK_EXAM');
+
+ document.getElementById('result-unit-label').textContent = isMock ? `${activeMockExamTitle} (${activeMockExamId})` : activeDetailUnitLabel;
+ document.getElementById('result-question-count-label').textContent = total;
+
+ const reasonEl = document.getElementById('result-submit-reason');
+ if (isMock && mockLastSubmitReason) {
+ reasonEl.textContent = mockLastSubmitReason;
+ reasonEl.classList.remove('hidden');
+ } else {
+ reasonEl.classList.add('hidden');
+ }
+
+ const standardScoreBox = document.getElementById('result-standard-score-box');
+ const thinkingScoreBox = document.getElementById('result-thinking-score-box');
+ const elapsedTimeRow = document.getElementById('result-elapsed-time-row');
+
+ let elapsedFormatted = "";
+ if ((mode === 'TEST_10' || isMock) && quizStartTimeMs) {
+ const endMs = quizEndTimeMs || Date.now();
+ elapsedFormatted = formatElapsedSeconds(Math.round((endMs - quizStartTimeMs) / 1000));
+ document.getElementById('result-elapsed-time-label').textContent = elapsedFormatted;
+ elapsedTimeRow.classList.remove('hidden');
+ } else {
+ elapsedTimeRow.classList.add('hidden');
+ }
+
+ if (mode === 'THINKING_CHECK') {
+ standardScoreBox.classList.add('hidden');
+ thinkingScoreBox.classList.remove('hidden');
+ document.getElementById('result-thinking-score-val').textContent = thinkingScore;
+ document.getElementById('result-thinking-total-val').textContent = total;
+ document.getElementById('result-final-thinking-score-val').textContent = quizScore;
+ document.getElementById('result-final-thinking-total-val').textContent = total;
+ document.getElementById('result-thinking-note').textContent = thinkingTargetCount < total ? `※ 出題${total}問中、ヒント設定あり${thinkingTargetCount}問` : "";
+ } else {
+ thinkingScoreBox.classList.add('hidden');
+ standardScoreBox.classList.remove('hidden');
+ const pct = total > 0 ? Math.round((quizScore / total) * 100) : 0;
+ document.getElementById('result-score-val').textContent = quizScore;
+ document.getElementById('result-total-val').textContent = total;
+ document.getElementById('result-accuracy-pct-val').textContent = pct;
+ document.getElementById('result-percentage-fill').style.width = `${pct}%`;
+ }
+
+ // 模試レビュー & note解説URL表示
+ const noteLinkBox = document.getElementById('mock-note-link-box');
+ const noteLinkBtn = document.getElementById('mock-note-link-btn');
+ const mockReviewSection = document.getElementById('mock-review-section');
+ if (isMock) {
+ mockReviewSection.classList.remove('hidden');
+ renderMockReviewList();
+ renderPostSurveyCheckboxes();
+
+ noteLinkBox.classList.add('hidden');
+ noteLinkBtn.href = '#';
+ fetchNoteUrlForResult(activeMockExamId).then((url) => {
+ if (url && /^https?:\/\//i.test(url)) {
+ noteLinkBtn.href = url;
+ noteLinkBox.classList.remove('hidden');
+ } else {
+ noteLinkBox.classList.add('hidden');
+ }
+ });
+
+ // 模試結果・事前アンケートをスプレッドシート（3タブ構成: 模試全体・問題別結果・アンケート）へ自動送信
+ const elapsedSeconds = quizStartTimeMs ? Math.max(0, Math.round(((quizEndTimeMs || Date.now()) - quizStartTimeMs) / 1000)) : 0;
+ const mockDetails = mockQuestionStates.map((st, idx) => {
+ const q = currentQuizQuestions[idx] || {};
+ const statusStr = !st.visited ? "未着手" : (st.selectedOptIdx === null ? "未解答" : "解答済み");
+ return {
+ questionId: q.id || `q_${idx + 1}`,
+ questionVersion: q.version || "v1",
+ qNum: idx + 1,
+ subject: q.subject || "",
+ unit: q.unit || "",
+ finalAnswer: st.selectedOptIdx !== null ? st.selectedOptIdx + 1 : null,
+ visited: st.visited,
+ isCorrect: (st.selectedOptIdx !== null && st.selectedOptIdx === st.origCorrectIdx),
+ deferredCount: st.deferredCount,
+ changeCount: 0,
+ firstOrder: idx + 1,
+ status: statusStr,
+ totalSec: Math.round(st.visits.reduce((s, v) => s + v.durationSec, 0))
+ };
+ });
+ lastQuizResultPayload = {
+ action: "record_mock_result",
+ submissionId: activeSubmissionId,
+ recordedAt: new Date().toISOString(),
+ mockId: activeMockExamId,
+ mockTitle: activeMockExamTitle,
+ mockVersion: "v1",
+ submitReason: mockLastSubmitReason,
+ score: quizScore,
+ total,
+ accuracyPct: total > 0 ? Math.round((quizScore / total) * 100) : 0,
+ elapsedTime: elapsedFormatted,
+ elapsedSeconds,
+ preSurvey: mockPreSurveyData,
+ postSurvey: mockPostSurveyData,
+ details: mockDetails
+ };
+ sendQuizResultToGas(lastQuizResultPayload);
+ } else {
+ mockReviewSection.classList.add('hidden');
+ noteLinkBox.classList.add('hidden');
+ }
+
+ document.getElementById('gas-retry-container').classList.add('hidden');
+ if (mode === 'TEST_10' || mode === 'THINKING_CHECK') {
+ const gradeYear = document.getElementById('student-grade-year').value.trim();
+ const classRoom = document.getElementById('student-class').value.trim();
+ lastQuizResultPayload = mode === 'TEST_10'
+ ? { action: "record_score", mode: "TEST_10", submissionId: activeSubmissionId, recordedAt: new Date().toISOString(), studentGrade: gradeYear, studentClass: classRoom, gradeClass: getFormattedGradeClass(), studentNum: document.getElementById('student-num').value.trim(), studentName: document.getElementById('student-name').value.trim(), detailUnit: activeDetailUnitLabel, total, score: quizScore, elapsedTime: elapsedFormatted }
+ : { action: "record_score", mode: "THINKING_CHECK", submissionId: activeSubmissionId, recordedAt: new Date().toISOString(), studentGrade: gradeYear, studentClass: classRoom, gradeClass: getFormattedGradeClass(), studentNum: document.getElementById('student-num').value.trim(), studentName: document.getElementById('student-name').value.trim(), detailUnit: activeDetailUnitLabel, total, thinkingScore, finalScore: quizScore };
+ sendQuizResultToGas(lastQuizResultPayload);
+ } else {
+ document.getElementById('gas-submit-status').textContent = "";
+ }
+ }
+
+ function renderMockReviewList() {
+ const listEl = document.getElementById('mock-review-list');
+ const reflectionEl = document.getElementById('mock-reflection-text');
+ listEl.innerHTML = '';
+
+ let deferredCorrectIdx = -1;
+ mockQuestionStates.forEach((st, idx) => {
+ const q = currentQuizQuestions[idx];
+ const totalSec = st.visits.reduce((sum, v) => sum + v.durationSec, 0);
+ const isCorrect = (st.selectedOptIdx !== null && st.selectedOptIdx === st.origCorrectIdx);
+ if (st.deferredCount > 0 && isCorrect && deferredCorrectIdx === -1) deferredCorrectIdx = idx + 1;
+
+ let statusBadge = "";
+ if (!st.visited) statusBadge = `<span class="px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-[11px] font-bold">未着手</span>`;
+ else if (st.selectedOptIdx === null) statusBadge = `<span class="px-2 py-0.5 bg-amber-900/70 text-amber-300 border border-amber-500/40 rounded text-[11px] font-bold">未解答</span>`;
+ else if (isCorrect) statusBadge = `<span class="px-2 py-0.5 bg-emerald-900/70 text-emerald-300 border border-emerald-500/40 rounded text-[11px] font-bold">正解</span>`;
+ else statusBadge = `<span class="px-2 py-0.5 bg-rose-900/70 text-rose-300 border border-rose-500/40 rounded text-[11px] font-bold">不正解</span>`;
+
+ // 仕様書 01: 長時間判定（暫定基準: 180秒以上）
+ let coachingBadge = "";
+ if (totalSec >= LONG_QUESTION_THRESHOLD_SEC) {
+ if (!isCorrect) {
+ coachingBadge = `<span class="px-2 py-0.5 bg-rose-950 text-rose-200 border border-rose-500/60 rounded text-[11px] font-bold"><i class="fa-solid fa-fire mr-1"></i>優先復習（3分超・不正解）</span>`;
+ } else {
+ coachingBadge = `<span class="px-2 py-0.5 bg-amber-950 text-amber-200 border border-amber-500/60 rounded text-[11px] font-bold"><i class="fa-solid fa-gauge-high mr-1"></i>効率化候補（3分超・正解）</span>`;
+ }
+ }
+
+ const myAnsText = st.selectedOptIdx !== null ? st.shuffledOptions[st.selectedOptIdx] : (st.visited ? "未解答" : "未着手");
+ const correctText = st.shuffledOptions[st.origCorrectIdx] || "";
+ const visitBreakdown = st.visits.length > 0
+ ? st.visits.map((v, vi) => `${vi + 1}回目: ${formatElapsedSeconds(v.durationSec)}`).join(" / ")
+ : "閲覧なし";
+
+ const card = document.createElement('div');
+ card.className = "bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-2.5 text-xs";
+ card.innerHTML = `
+ <div class="flex flex-wrap items-center justify-between gap-2">
+ <div class="flex items-center flex-wrap gap-2">
+ <span class="font-bold text-sm text-white">第${idx + 1}問</span>
+ ${statusBadge}
+ ${coachingBadge}
+ <span class="text-slate-400">| 合計 <strong class="text-cyan-300 font-mono">${formatElapsedSeconds(totalSec)}</strong></span>
+ <span class="text-slate-400">| 後回し <strong class="text-amber-300">${st.deferredCount}回</strong></span>
+ </div>
+ <button type="button" onclick="toggleMockReviewExp(${idx})" class="px-3 py-1 bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 border border-indigo-600/50 rounded-lg font-semibold">
+ <i class="fa-solid fa-chevron-down mr-1"></i>解説を見る
+ </button>
+ </div>
+ <div class="text-[11px] text-slate-400">滞在内訳: ${escapeHtml(visitBreakdown)}</div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+ <div><span class="text-slate-400">あなたの解答：</span><span class="text-slate-100 font-semibold">${escapeHtml(myAnsText)}</span></div>
+ <div><span class="text-slate-400">正答：</span><span class="text-emerald-300 font-semibold">${escapeHtml(correctText)}</span></div>
+ </div>
+ <div id="mock-review-exp-${idx}" class="hidden bg-slate-950 border border-indigo-500/30 rounded-lg p-3 space-y-1.5 text-slate-200 leading-relaxed whitespace-pre-wrap">
+ <div class="font-bold text-indigo-300 text-[11px]">【解き方の要点・解説】</div>
+ <div>${escapeHtml(q.explanation || "解説が登録されていません。")}</div>
+ </div>
+ `;
+ listEl.appendChild(card);
+ });
+ renderMath(listEl);
+
+ if (deferredCorrectIdx > 0) {
+ reflectionEl.textContent = `一度飛ばした第${deferredCorrectIdx}問に戻って正解できました。次回も最後に戻る時間を残しましょう。`;
+ } else {
+ reflectionEl.textContent = `全体の正答と各問の滞在時間を確認し、時間のかかった問題や未着手の問題から優先的に復習しましょう。`;
+ }
+ }
+
+ function toggleMockReviewExp(idx) {
+ const el = document.getElementById(`mock-review-exp-${idx}`);
+ if (el) el.classList.toggle('hidden');
+ }
+
+ function renderPostSurveyCheckboxes() {
+ const container = document.getElementById('post-q2-checkboxes');
+ if (!container) return;
+ container.innerHTML = '';
+ currentQuizQuestions.forEach((_, idx) => {
+ const lbl = document.createElement('label');
+ lbl.className = "flex items-center space-x-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer";
+ lbl.innerHTML = `<input type="checkbox" name="post-q2" value="第${idx + 1}問" class="accent-cyan-500"><span>第${idx + 1}問</span>`;
+ container.appendChild(lbl);
+ });
+ document.getElementById('post-q3-text').value = '';
+ document.getElementById('save-post-survey-btn').disabled = false;
+ document.getElementById('save-post-survey-btn').textContent = "事後アンケートを記録する";
+ }
+
+ function savePostSurvey() {
+ const q1 = document.querySelector('input[name="post-q1"]:checked')?.value || "";
+ const q2 = Array.from(document.querySelectorAll('input[name="post-q2"]:checked')).map(el => el.value);
+ const q3 = document.getElementById('post-q3-text').value.trim();
+ mockPostSurveyData = { q1, q2, q3, savedAt: new Date().toISOString() };
+ const records = JSON.parse(localStorage.getItem('math_app_mock_records_v1') || '[]');
+ records.push({
+ submissionId: activeSubmissionId,
+ mockId: activeMockExamId,
+ score: quizScore,
+ total: currentQuizQuestions.length,
+ preSurvey: mockPreSurveyData,
+ postSurvey: mockPostSurveyData
+ });
+ localStorage.setItem('math_app_mock_records_v1', JSON.stringify(records));
+ document.getElementById('save-post-survey-btn').disabled = true;
+ document.getElementById('save-post-survey-btn').textContent = "✓ 送信しました";
+
+ // 事後アンケートも同一のsubmissionIdでスプレッドシートへ上書き送信
+ const gasUrl = document.getElementById('gas-url-input')?.value.trim() || DEFAULT_GAS_URL;
+ if (gasUrl) {
+ fetch(gasUrl, {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({
+ action: "record_mock_result",
+ submissionId: activeSubmissionId,
+ postSurvey: mockPostSurveyData
+ })
+ }).then(() => showToast("事後アンケートをスプレッドシートに記録しました"))
+ .catch(() => showToast("端末内に記録しました（通信失敗）", true));
+ } else {
+ showToast("事後アンケートを端末内に匿名記録しました");
+ }
+ }
+
+ function retrySubmitQuizResultToGas() {
+ if (lastQuizResultPayload && !isResultSubmittedToGas) sendQuizResultToGas(lastQuizResultPayload);
+ }
+
+ async function sendQuizResultToGas(payload) {
+ if (!payload || isResultSubmitting) return;
+ const gasUrl = document.getElementById('gas-url-input')?.value.trim() || DEFAULT_GAS_URL;
+ const statusEl = document.getElementById('gas-submit-status');
+ const retryBox = document.getElementById('gas-retry-container');
+ if (!gasUrl) {
+ if (statusEl) { statusEl.textContent = "※ GAS URL未設定のため、端末内のみに保存されました"; statusEl.className = "text-xs text-slate-400"; }
+ return;
+ }
+ isResultSubmitting = true;
+ if (retryBox) retryBox.classList.add('hidden');
+ if (statusEl) { statusEl.textContent = "スプレッドシートへ送信中..."; statusEl.className = "text-xs text-cyan-300"; }
+ try {
+ const res = await fetch(gasUrl, {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify(payload)
+ });
+ if (!res.ok) throw new Error(`HTTPエラー: ${res.status}`);
+ const data = await res.json();
+ if (data.status === "error") throw new Error(data.message || "送信エラー");
+ isResultSubmittedToGas = true;
+ if (statusEl) { statusEl.textContent = "✓ 模試結果・アンケートをスプレッドシートへ記録しました"; statusEl.className = "text-xs text-emerald-400 font-semibold"; }
+ } catch (e) {
+ if (statusEl) { statusEl.textContent = "⚠️ スプレッドシートへの送信に失敗しました: " + e.message; statusEl.className = "text-xs text-rose-400"; }
+ if (retryBox) retryBox.classList.remove('hidden');
+ } finally {
+ isResultSubmitting = false;
+ }
+ }
+
+ function abortQuiz() {
+ showConfirm("演習の中断", "演習・模試を中断して設定画面に戻りますか？", () => { stopQuizTimer(); resetQuizView(); });
+ }
+
+ function resetQuizView() {
+ stopQuizTimer();
+ document.getElementById('quiz-active-card').classList.add('hidden');
+ document.getElementById('quiz-result-card').classList.add('hidden');
+ document.getElementById('mock-pre-survey-card').classList.add('hidden');
+ document.getElementById('quiz-setup-card').classList.remove('hidden');
+ }
+
+ function downloadCSVResult() {
+ const total = currentQuizQuestions.length;
+ let csv = "";
+ if (activeQuizMode === 'MOCK_EXAM') {
+ csv = "問題番号,正誤,あなたの解答,正答,合計滞在時間(秒),後回し回数,滞在内訳\n";
+ mockQuestionStates.forEach((st, idx) => {
+ const isCorrect = (st.selectedOptIdx !== null && st.selectedOptIdx === st.origCorrectIdx);
+ const status = !st.visited ? "未着手" : (st.selectedOptIdx === null ? "未解答" : (isCorrect ? "正解" : "不正解"));
+ const totalSec = Math.round(st.visits.reduce((s, v) => s + v.durationSec, 0));
+ const myAns = st.selectedOptIdx !== null ? st.shuffledOptions[st.selectedOptIdx] : "";
+ const correctAns = st.shuffledOptions[st.origCorrectIdx] || "";
+ const breakdown = st.visits.map((v, vi) => `${vi + 1}回目:${Math.round(v.durationSec)}秒`).join(" / ");
+ csv += `第${idx + 1}問,${status},"${myAns.replace(/"/g, '""')}","${correctAns.replace(/"/g, '""')}",${totalSec},${st.deferredCount},"${breakdown}"\n`;
+ });
+ } else {
+ csv = `詳細単元,出題数,得点,正答率\n"${activeDetailUnitLabel}",${total},${quizScore},${total > 0 ? Math.round((quizScore / total) * 100) : 0}%\n`;
+ }
+ const link = document.createElement('a');
+ link.setAttribute("href", "data:text/csv;charset=utf-8," + encodeURIComponent(csv));
+ link.setAttribute("download", `mock_result_${Date.now()}.csv`);
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ }
+
+ // =========================================================================
+ // 弱点・つまずき分析ダッシュボード
+ // =========================================================================
+
+ function updateAnalyticsView() {
+ const totalAnswers = historyData.length;
+ document.getElementById('total-answers-cnt').innerHTML = `${totalAnswers} <span class="text-xs font-normal text-slate-400">問</span>`;
+ document.getElementById('wrong-questions-cnt').innerHTML = `${wrongQuestionIds.length} <span class="text-xs font-normal text-slate-400">問</span>`;
+ const totalThinkingAttempts = thinkingHistoryData.length;
+ const totalThinkingPoints = thinkingHistoryData.reduce((sum, item) => sum + (Number(item.point) || 0), 0);
+ const thPctEl = document.getElementById('thinking-accuracy-pct');
+ const thSumEl = document.getElementById('thinking-score-summary');
+ if (thPctEl && thSumEl) {
+ if (totalThinkingAttempts > 0) {
+ thPctEl.innerHTML = `${Math.round((totalThinkingPoints / totalThinkingAttempts) * 100)} <span class="text-xs font-normal text-slate-400">%</span>`;
+ thSumEl.textContent = `${totalThinkingPoints} / ${totalThinkingAttempts} 点`;
+ } else { thPctEl.textContent = "未実施"; thSumEl.textContent = "0 / 0 点"; }
+ }
+ const causeMap = { CALC: '🧮 計算ミス', FORMULA: '📖 公式欠落', STRATEGY: '🧩 解法方針誤り', READING: '🔍 題意誤認' };
+ let maxCauseVal = -1, topCauseText = "未記録";
+ const misconceptionContainer = document.getElementById('misconception-stats-container');
+ if (misconceptionContainer) {
+ misconceptionContainer.innerHTML = '';
+ Object.keys(misconceptionStats).forEach(key => {
+ const val = misconceptionStats[key];
+ if (val > maxCauseVal && val > 0) { maxCauseVal = val; topCauseText = causeMap[key]; }
+ const div = document.createElement('div');
+ div.className = "flex items-center justify-between text-xs bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/60";
+ div.innerHTML = `<span>${causeMap[key]}</span><span class="font-bold text-amber-400">${val} 回</span>`;
+ misconceptionContainer.appendChild(div);
+ });
+ }
+ const topMisconceptionEl = document.getElementById('top-misconception-cause');
+ if (topMisconceptionEl) topMisconceptionEl.textContent = topCauseText;
+
+ // この端末・ブラウザの模試受験履歴一覧を描画
+ const localHistoryEl = document.getElementById('local-mock-history-list');
+ if (localHistoryEl) {
+ const records = JSON.parse(localStorage.getItem('math_app_mock_records_v1') || '[]');
+ if (records.length === 0) {
+ localHistoryEl.innerHTML = `<div class="text-slate-500 py-2">まだ模試の受験履歴がありません</div>`;
+ } else {
+ localHistoryEl.innerHTML = '';
+ records.slice().reverse().forEach(r => {
+ const pct = r.total > 0 ? Math.round((r.score / r.total) * 100) : 0;
+ const dt = r.postSurvey?.savedAt ? new Date(r.postSurvey.savedAt).toLocaleString('ja-JP') : '日時未記録';
+ const row = document.createElement('div');
+ row.className = "flex items-center justify-between bg-slate-900/70 p-2.5 rounded-lg border border-slate-700/60";
+ row.innerHTML = `
+ <div>
+ <div class="font-bold text-slate-200">${escapeHtml(r.mockId || 'mock_01')}</div>
+ <div class="text-[10px] text-slate-400">${escapeHtml(dt)}</div>
+ </div>
+ <div class="text-right">
+ <span class="font-bold text-emerald-400">${r.score} / ${r.total}</span>
+ <span class="text-[11px] text-cyan-300 ml-1">(${pct}%)</span>
+ </div>
+ `;
+ localHistoryEl.appendChild(row);
+ });
+ }
+ }
+
+ if (totalAnswers === 0) return;
+
+ document.getElementById('overall-accuracy-pct').innerHTML = `${Math.round((historyData.filter(h => h.isCorrect).length / totalAnswers) * 100)} <span class="text-xs font-normal text-slate-400">%</span>`;
+ const unitMap = {};
+ historyData.forEach(h => {
+ const uName = h.unit || '共通';
+ if (!unitMap[uName]) unitMap[uName] = { total: 0, correct: 0 };
+ unitMap[uName].total++;
+ if (h.isCorrect) unitMap[uName].correct++;
+ });
+ const unitListContainer = document.getElementById('unit-performance-list');
+ unitListContainer.innerHTML = '';
+ let minAcc = 101, weakestUnit = "なし";
+ Object.keys(unitMap).forEach(u => {
+ const uPct = Math.round((unitMap[u].correct / unitMap[u].total) * 100);
+ if (uPct < minAcc) { minAcc = uPct; weakestUnit = u; }
+ const bar = document.createElement('div');
+ bar.className = "space-y-1";
+ bar.innerHTML = `<div class="flex justify-between text-xs text-slate-300"><span>${escapeHtml(u)} (${unitMap[u].total}問)</span><span class="font-bold">${uPct}%</span></div><div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden"><div class="bg-indigo-500 h-2 rounded-full" style="width: ${uPct}%"></div></div>`;
+ unitListContainer.appendChild(bar);
+ });
+ document.getElementById('weakest-unit-name').textContent = weakestUnit;
+ }
+
+ // =========================================================================
+ // ファイルドロップ・画像変換・Vision AI・クラウド同期・問題管理
+ // =========================================================================
+
+ function initDropZone() {
+ const dropZone = document.getElementById('pdf-drop-zone');
+ if (!dropZone) return;
+ ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+ dropZone.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }, false);
+ document.body.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }, false);
+ });
+ dropZone.addEventListener('drop', (e) => { if (e.dataTransfer.files?.length > 0) processFiles(e.dataTransfer.files); });
+ }
+
+ function handleFileSelect(e) { if (e.target.files?.length > 0) processFiles(e.target.files); }
+
+ async function processFiles(files) {
+ uploadedImages = [];
+ const thumbnailsEl = document.getElementById('pdf-image-thumbnails');
+ thumbnailsEl.innerHTML = '';
+ document.getElementById('pdf-image-preview-container').classList.remove('hidden');
+ for (let i = 0; i < files.length; i++) {
+ const file = files[i];
+ if (file.type === 'application/pdf') await renderPdfPagesToImages(file, thumbnailsEl);
+ else if (file.type.startsWith('image/')) await renderImageFileToDataUrl(file, thumbnailsEl);
+ else if (file.name.endsWith('.json')) return importQuestionsJSON({ target: { files: [file] } });
+ }
+ showToast(`${uploadedImages.length} ページの画像データを読み込みました`);
+ }
+
+ async function renderPdfPagesToImages(file, thumbnailsEl) {
+ if (!window.pdfjsLib) return;
+ const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+ for (let p = 1; p <= pdf.numPages; p++) {
+ const page = await pdf.getPage(p);
+ const viewport = page.getViewport({ scale: 2.0 });
+ const canvas = document.createElement('canvas');
+ canvas.height = viewport.height; canvas.width = viewport.width;
+ await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+ const dataUrl = canvas.toDataURL('image/png');
+ uploadedImages.push(dataUrl);
+ if (thumbnailsEl) {
+ const img = document.createElement('img');
+ img.src = dataUrl; img.className = 'h-24 w-auto rounded border border-slate-600 object-contain shrink-0';
+ thumbnailsEl.appendChild(img);
+ }
+ }
+ }
+
+ function renderImageFileToDataUrl(file, thumbnailsEl) {
+ return new Promise((resolve) => {
+ const reader = new FileReader();
+ reader.onload = (e) => {
+ uploadedImages.push(e.target.result);
+ if (thumbnailsEl) {
+ const img = document.createElement('img');
+ img.src = e.target.result; img.className = 'h-24 w-auto rounded border border-slate-600 object-contain shrink-0';
+ thumbnailsEl.appendChild(img);
+ }
+ resolve();
+ };
+ reader.readAsDataURL(file);
+ });
+ }
+
+ function compressImageDataUrl(rawDataUrl, maxDim = 420, quality = 0.72) {
+ return new Promise((resolve) => {
+ const img = new Image();
+ img.onload = () => {
+ let dw = img.width, dh = img.height;
+ if (dw > maxDim || dh > maxDim) {
+ if (dw >= dh) { dh = Math.round((dh * maxDim) / dw); dw = maxDim; }
+ else { dw = Math.round((dw * maxDim) / dh); dh = maxDim; }
+ }
+ const canvas = document.createElement('canvas'); canvas.width = dw; canvas.height = dh;
+ const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dw, dh);
+ ctx.drawImage(img, 0, 0, dw, dh);
+ resolve(canvas.toDataURL('image/jpeg', quality));
+ };
+ img.onerror = () => resolve(null);
+ img.src = rawDataUrl;
+ });
+ }
+
+ function cropFigureFromPageDataUrl(pageDataUrl, box) {
+ return new Promise((resolve) => {
+ if (!Array.isArray(box) || box.length !== 4) return resolve(null);
+ const [ymin, xmin, ymax, xmax] = box.map(Number);
+ if (isNaN(ymin) || isNaN(xmin) || isNaN(ymax) || isNaN(xmax) || ymax <= ymin || xmax <= xmin) return resolve(null);
+ const img = new Image();
+ img.onload = () => {
+ const sx = Math.floor((Math.max(0, xmin - 15) / 1000) * img.width);
+ const sy = Math.floor((Math.max(0, ymin - 15) / 1000) * img.height);
+ const sw = Math.max(10, Math.floor(((Math.min(1000, xmax + 15) - Math.max(0, xmin - 15)) / 1000) * img.width));
+ const sh = Math.max(10, Math.floor(((Math.min(1000, ymax + 15) - Math.max(0, ymin - 15)) / 1000) * img.height));
+ const canvas = document.createElement('canvas'); canvas.width = Math.min(420, sw); canvas.height = Math.round((sh * canvas.width) / sw);
+ const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+ ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+ resolve(canvas.toDataURL('image/jpeg', 0.72));
+ };
+ img.onerror = () => resolve(null);
+ img.src = pageDataUrl;
+ });
+ }
+
+ async function generateQuestionsWithAI() {
+ const apiKey = document.getElementById('gemini-api-key-input').value.trim();
+ const model = document.getElementById('gemini-model-select').value;
+ const lessonTag = document.getElementById('import-lesson-tag').value.trim() || "授業プリント";
+ const autoCropFigure = document.getElementById('auto-crop-figure-check').checked;
+ if (!apiKey) return showToast("Gemini API Key を入力して保存してください", true);
+ if (uploadedImages.length === 0) return showToast("先にPDFまたは画像ファイルを読み込んでください", true);
+
+ const spinner = document.getElementById('ai-loading-spinner');
+ const spinnerMsg = document.getElementById('ai-loading-msg');
+ spinner.classList.remove('hidden');
+ let newCreatedQuestions = [];
+ try {
+ for (let i = 0; i < uploadedImages.length; i++) {
+ spinnerMsg.textContent = `Gemini Vision が解析中... (${i + 1} / ${uploadedImages.length} ページ目)`;
+ const dataUrl = uploadedImages[i];
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ contents: [{
+ parts: [
+ { inline_data: { mime_type: dataUrl.split(';')[0].split(':')[1] || 'image/png', data: dataUrl.split(',')[1] } },
+ { text: `画像内の問題（数的推理・判断推理・数学）を漏れなく4択JSON配列で出力してください。分数は必ず $\\\\frac{分子}{分母}$ 形式で、図形がある場合は figureBox:[ymin,xmin,ymax,xmax] を指定してください。` }
+ ]
+ }],
+ generationConfig: { maxOutputTokens: 8192 }
+ })
+ });
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ const data = await res.json();
+ const parsed = parseAiJsonSafely(data.candidates?.[0]?.content?.parts?.[0]?.text || "[]");
+ if (Array.isArray(parsed)) {
+ for (let idx = 0; idx < parsed.length; idx++) {
+ const q = normalizeQuestionMath(parsed[idx]);
+ q.id = `q_ai_${Date.now()}_p${i + 1}_${idx}_${Math.random().toString(36).slice(2, 7)}`;
+ q.tag = lessonTag;
+ q.figureImage = (autoCropFigure && Array.isArray(q.figureBox)) ? await cropFigureFromPageDataUrl(dataUrl, q.figureBox) : null;
+ delete q.figureBox;
+ newCreatedQuestions.push(q);
+ }
+ }
+ }
+ if (newCreatedQuestions.length > 0) {
+ questions = questions.concat(newCreatedQuestions);
+ ensureUniqueQuestionIds();
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI();
+ showToast(`✨ ${newCreatedQuestions.length} 問を取り込みました`);
+ }
+ } catch (err) { showErrorModal("解析エラー:\n" + err.message); }
+ finally { spinner.classList.add('hidden'); }
+ }
+
+ async function generateSimilarQuestionAI() {
+ const apiKey = document.getElementById('gemini-api-key-input').value.trim();
+ const model = document.getElementById('gemini-model-select').value;
+ const currentQ = currentQuizQuestions[currentQuestionIdx];
+ if (!apiKey) return showToast("Gemini API Key が設定されていません", true);
+ showToast("Geminiが類題を生成中...");
+ try {
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+ method: 'POST', headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ contents: [{ parts: [{ text: `次の問題の類題を1問JSONで作成:\n${currentQ.question}` }] }] })
+ });
+ const data = await res.json();
+ const newQ = normalizeQuestionMath(parseAiJsonSafely(data.candidates?.[0]?.content?.parts?.[0]?.text || "{}"));
+ newQ.id = `q_sim_${Date.now()}`;
+ currentQuizQuestions.splice(currentQuestionIdx + 1, 0, newQ);
+ nextQuestion();
+ } catch (err) { showErrorModal("類題生成エラー:\n" + err.message); }
+ }
+
+ function updateCloudSyncStatusDisplay(cloudCount, mismatchMessage = "", errorLabel = "") {
+ const el = document.getElementById('sync-cloud-count');
+ if (el) {
+ if (errorLabel) { el.textContent = errorLabel; el.className = "text-rose-400 font-bold"; }
+ else if (typeof cloudCount === 'number') { el.textContent = `${cloudCount}問`; el.className = "text-emerald-300"; }
+ }
+ const banner = document.getElementById('sync-mismatch-banner');
+ if (banner) {
+ if (mismatchMessage) { document.getElementById('sync-mismatch-msg').textContent = mismatchMessage; banner.classList.remove('hidden'); }
+ else banner.classList.add('hidden');
+ }
+ }
+
+ async function syncQuestionsFromCloud(manualTrigger = false) {
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (!gasUrl) return;
+ try {
+ const res = await fetch(`${gasUrl}?action=get_questions`);
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ const cloudQuestions = await res.json();
+ if (!Array.isArray(cloudQuestions)) throw new Error("応答形式不正");
+ updateCloudSyncStatusDisplay(cloudQuestions.length);
+ if (cloudQuestions.length === 0) return;
+ const apply = () => {
+ questions = cloudQuestions.map(q => normalizeQuestionMath(q));
+ ensureUniqueQuestionIds();
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI();
+ showToast(`✓ スプレッドシートから ${questions.length} 問を同期しました`);
+ };
+ if (!manualTrigger && questions.length > 3 && questions.length !== cloudQuestions.length) {
+ updateCloudSyncStatusDisplay(cloudQuestions.length, `端末(${questions.length}問)とシート(${cloudQuestions.length}問)の件数が異なるため自動上書きを保留しました。`);
+ return;
+ }
+ apply();
+ } catch (e) {
+ updateCloudSyncStatusDisplay(null, "", "接続エラー");
+ if (manualTrigger) showErrorModal("同期エラー:\n" + e.message);
+ }
+ }
+
+ async function uploadQuestionsToCloud() {
+ const gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
+ if (!gasUrl) return;
+ try {
+ showToast(`${questions.length} 問を送信中...`);
+ const res = await fetch(gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: "save_questions", questions }) });
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ showToast(`✓ スプレッドシートへ ${questions.length} 問を保存しました`);
+ } catch (e) { showErrorModal("保存エラー:\n" + e.message); }
+ }
+
+ function importQuestionsJSON(event) {
+ const file = event.target.files[0]; if (!file) return;
+ const reader = new FileReader();
+ reader.onload = (e) => {
+ try {
+ const data = JSON.parse(e.target.result);
+ if (!Array.isArray(data)) throw new Error("JSON形式不正");
+ questions = data.map(q => normalizeQuestionMath(q));
+ ensureUniqueQuestionIds();
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI();
+ showToast(`✓ ${questions.length} 問を取り込みました`);
+ } catch (err) { showErrorModal("JSONエラー:\n" + err.message); }
+ };
+ reader.readAsText(file, 'UTF-8');
+ event.target.value = '';
+ }
+
+ function exportQuestionsJSON() {
+ if (questions.length === 0) return showToast("保存する問題がありません", true);
+ const a = document.createElement('a');
+ a.setAttribute("href", "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2)));
+ a.setAttribute("download", `math_questions_${Date.now()}.json`);
+ document.body.appendChild(a); a.click(); a.remove();
+ }
+
+ function clearAllQuestions() {
+ showConfirm("全問題の削除", "保存されているすべての問題を削除しますか？", () => {
+ questions = []; selectedAdminQuestionIds.clear();
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI(); showToast("全削除しました");
+ });
+ }
+
+ function updateAdminTagFilterOptions() {
+ const sel = document.getElementById('admin-filter-tag'); if (!sel) return;
+ const tags = [...new Set(questions.map(q => q.tag || q.lessonTag).filter(Boolean))];
+ sel.innerHTML = '<option value="ALL">すべてのタグ</option>';
+ tags.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+ }
+
+ function onAdminFilterSubjectChange() {
+ const s = document.getElementById('admin-filter-subject').value;
+ const selU = document.getElementById('admin-filter-unit');
+ const filtered = s === 'ALL' ? questions : questions.filter(q => q.subject === s);
+ const units = [...new Set(filtered.map(q => q.unit).filter(Boolean))];
+ selU.innerHTML = '<option value="ALL">すべての単元</option>';
+ units.forEach(u => { const o = document.createElement('option'); o.value = u; o.textContent = u; selU.appendChild(o); });
+ renderAdminQuestionList();
+ }
+
+ function resetAdminFilters() {
+ document.getElementById('admin-filter-subject').value = 'ALL';
+ document.getElementById('admin-filter-tag').value = 'ALL';
+ document.getElementById('admin-filter-keyword').value = '';
+ onAdminFilterSubjectChange();
+ }
+
+ function getFilteredAdminQuestions() {
+ const fs = document.getElementById('admin-filter-subject')?.value || 'ALL';
+ const fu = document.getElementById('admin-filter-unit')?.value || 'ALL';
+ const ft = document.getElementById('admin-filter-tag')?.value || 'ALL';
+ const kw = (document.getElementById('admin-filter-keyword')?.value || '').trim().toLowerCase();
+ return questions.filter(q => {
+ if (fs !== 'ALL' && q.subject !== fs) return false;
+ if (fu !== 'ALL' && q.unit !== fu) return false;
+ if (ft !== 'ALL' && (q.tag || q.lessonTag) !== ft) return false;
+ if (kw && !`${q.question || ''} ${q.unit || ''} ${q.tag || ''}`.toLowerCase().includes(kw)) return false;
+ return true;
+ });
+ }
+
+ function renderAdminQuestionList() {
+ const container = document.getElementById('admin-question-list'); if (!container) return;
+ const list = getFilteredAdminQuestions();
+ document.getElementById('admin-question-count').textContent = list.length;
+ document.getElementById('admin-total-question-count').textContent = questions.length;
+ updateAdminSelectionUI(list);
+ container.innerHTML = list.length === 0 ? `<div class="p-4 text-center text-xs text-slate-500">該当する問題がありません</div>` : '';
+ list.forEach(q => {
+ const isChecked = selectedAdminQuestionIds.has(q.id);
+ const item = document.createElement('div');
+ item.className = `p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${isChecked ? 'bg-indigo-950/40 border-indigo-500/70' : 'bg-slate-900/90 border-slate-700/80'}`;
+ item.innerHTML = `
+ <div class="flex items-start space-x-3 flex-1 min-w-0">
+ <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAdminQuestionSelect('${q.id}', this.checked)" class="mt-1 w-4 h-4 rounded text-indigo-600 bg-slate-800 cursor-pointer shrink-0">
+ <div class="space-y-1 flex-1 min-w-0">
+ <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+ <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 rounded text-[10px] font-semibold">${escapeHtml(q.subject || '数的推理')}</span>
+ <span class="px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-[10px]">${escapeHtml(q.unit || '共通')}</span>
+ ${(q.tag || q.lessonTag) ? `<span class="px-2 py-0.5 bg-emerald-950 text-emerald-300 rounded text-[10px]">${escapeHtml(q.tag || q.lessonTag)}</span>` : ''}
+ <span class="text-amber-400 text-[10px] font-bold">★${q.difficulty || 1}</span>
+ </div>
+ <div class="text-xs text-slate-200 line-clamp-2">${escapeHtml(q.question || '')}</div>
+ </div>
+ </div>
+ <div class="flex items-center space-x-2 shrink-0">
+ <button onclick="openEditQuestionModal('${q.id}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-lg text-xs font-semibold">編集</button>
+ <button onclick="deleteQuestion('${q.id}')" class="px-3 py-1.5 bg-rose-900/40 hover:bg-rose-800/60 text-rose-300 border border-rose-700/50 rounded-lg text-xs font-semibold">削除</button>
+ </div>
+ `;
+ container.appendChild(item);
+ });
+ renderMath(container);
+ }
+
+ function toggleAdminQuestionSelect(id, checked) { checked ? selectedAdminQuestionIds.add(id) : selectedAdminQuestionIds.delete(id); renderAdminQuestionList(); }
+ function toggleSelectAllDisplayed(checked) { getFilteredAdminQuestions().forEach(q => checked ? selectedAdminQuestionIds.add(q.id) : selectedAdminQuestionIds.delete(q.id)); renderAdminQuestionList(); }
+ function clearAdminSelection() { selectedAdminQuestionIds.clear(); renderAdminQuestionList(); }
+ function updateAdminSelectionUI(list) {
+ const c = selectedAdminQuestionIds.size;
+ document.getElementById('admin-selected-count').textContent = c;
+ document.getElementById('admin-bulk-edit-btn').disabled = c === 0;
+ document.getElementById('admin-bulk-delete-btn').disabled = c === 0;
+ document.getElementById('admin-clear-selection-btn').classList.toggle('hidden', c === 0);
+ }
+ function deleteSelectedQuestions() {
+ const c = selectedAdminQuestionIds.size; if (c === 0) return;
+ showConfirm("一括削除", `選択中の ${c} 問を削除しますか？`, () => {
+ questions = questions.filter(q => !selectedAdminQuestionIds.has(q.id));
+ selectedAdminQuestionIds.clear();
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI(); showToast(`${c} 問を削除しました`);
+ });
+ }
+
+ function openBulkEditModal() {
+ if (selectedAdminQuestionIds.size === 0) return;
+ document.getElementById('bulk-edit-target-count').textContent = selectedAdminQuestionIds.size;
+ document.getElementById('bulk-edit-modal').classList.remove('hidden');
+ }
+ function closeBulkEditModal() { document.getElementById('bulk-edit-modal').classList.add('hidden'); }
+ function applyBulkEdit() {
+ const cs = document.getElementById('bulk-check-subject').checked, cu = document.getElementById('bulk-check-unit').checked, ct = document.getElementById('bulk-check-tag').checked, cd = document.getElementById('bulk-check-diff').checked;
+ questions.forEach(q => {
+ if (!selectedAdminQuestionIds.has(q.id)) return;
+ if (cs) q.subject = document.getElementById('bulk-val-subject').value;
+ if (cu) q.unit = document.getElementById('bulk-val-unit').value.trim();
+ if (ct) q.tag = document.getElementById('bulk-val-tag').value.trim();
+ if (cd) q.difficulty = parseInt(document.getElementById('bulk-val-diff').value, 10);
+ });
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ closeBulkEditModal(); refreshAllTaxonomyUI(); showToast("一括変更を適用しました");
+ }
+
+ function openBulkReplaceModal() { onReplaceFieldOrSubjectChange(); document.getElementById('bulk-replace-modal').classList.remove('hidden'); }
+ function closeBulkReplaceModal() { document.getElementById('bulk-replace-modal').classList.add('hidden'); }
+ function onReplaceFieldOrSubjectChange() {
+ const f = document.getElementById('replace-target-field').value;
+ const oldSel = document.getElementById('replace-old-value');
+ const vals = [...new Set(questions.map(q => f === 'subject' ? q.subject : (f === 'unit' ? q.unit : (q.tag || q.lessonTag || ''))).filter(Boolean))];
+ oldSel.innerHTML = vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+ document.getElementById('replace-new-value-text').classList.toggle('hidden', f === 'subject');
+ document.getElementById('replace-new-value-subject').classList.toggle('hidden', f !== 'subject');
+ updateReplacePreviewCount();
+ }
+ function updateReplacePreviewCount() {
+ const f = document.getElementById('replace-target-field').value;
+ const oldV = document.getElementById('replace-old-value').value;
+ const n = questions.filter(q => (f === 'subject' ? q.subject : (f === 'unit' ? q.unit : (q.tag || q.lessonTag || ''))) === oldV).length;
+ document.getElementById('replace-match-count').textContent = n;
+ }
+ function executeBulkReplace() {
+ const f = document.getElementById('replace-target-field').value;
+ const oldV = document.getElementById('replace-old-value').value;
+ const newV = f === 'subject' ? document.getElementById('replace-new-value-subject').value : document.getElementById('replace-new-value-text').value.trim();
+ questions.forEach(q => {
+ const cur = f === 'subject' ? q.subject : (f === 'unit' ? q.unit : (q.tag || q.lessonTag || ''));
+ if (cur !== oldV) return;
+ if (f === 'subject') q.subject = newV; else if (f === 'unit') q.unit = newV; else q.tag = newV;
+ });
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ closeBulkReplaceModal(); refreshAllTaxonomyUI(); showToast("一括置換を実行しました");
+ }
+
+ function insertLatexSnippet(id, snip, off) {
+ const el = document.getElementById(id); if (!el) return;
+ const s = el.selectionStart || 0, e = el.selectionEnd || 0;
+ el.value = el.value.slice(0, s) + snip + el.value.slice(e);
+ el.focus(); el.setSelectionRange(s + off, s + off); updateEditMathPreview();
+ }
+ function updateEditMathPreview() {
+ const qP = document.getElementById('edit-q-text-preview');
+ if (qP) { qP.textContent = normalizeMathText(document.getElementById('edit-q-text').value || ''); renderMath(qP); }
+ const eP = document.getElementById('edit-q-exp-preview');
+ if (eP) { eP.textContent = normalizeMathText(document.getElementById('edit-q-explanation').value || ''); renderMath(eP); }
+ }
+ function clearThinkingOptionsInModal() { for (let i = 0; i < 4; i++) { document.getElementById(`edit-q-think-opt-${i}`).value = ''; document.getElementById(`edit-think-ans-${i}`).checked = false; } document.getElementById('edit-q-think-reason').value = ''; }
+ function openEditQuestionModal(id) {
+ const q = questions.find(item => item.id === id); if (!q) return;
+ document.getElementById('edit-q-id').value = q.id;
+ document.getElementById('edit-q-subject').value = q.subject || '数的推理';
+ document.getElementById('edit-q-unit').value = q.unit || '';
+ document.getElementById('edit-q-tag').value = q.tag || q.lessonTag || '';
+ document.getElementById('edit-q-diff').value = q.difficulty || 1;
+ document.getElementById('edit-q-text').value = q.question || '';
+ document.getElementById('edit-q-explanation').value = q.explanation || '';
+ (q.options || ["", "", "", ""]).forEach((o, i) => { document.getElementById(`edit-q-opt-${i}`).value = o; });
+ document.getElementById(`edit-ans-${q.answer || 0}`).checked = true;
+ clearThinkingOptionsInModal();
+ (q.thinkingOptions || []).forEach((o, i) => { if (i < 4) document.getElementById(`edit-q-think-opt-${i}`).value = o; });
+ if (hasValidThinkingConfig(q)) document.getElementById(`edit-think-ans-${Number(q.thinkingAnswer)}`).checked = true;
+ document.getElementById('edit-q-think-reason').value = q.thinkingReason || '';
+ currentEditingFigureImage = q.figureImage || null;
+ updateEditFigurePreviewUI();
+ updateEditMathPreview();
+ document.getElementById('edit-question-modal').classList.remove('hidden');
+ }
+ function closeEditQuestionModal() { document.getElementById('edit-question-modal').classList.add('hidden'); }
+ function saveEditedQuestion() {
+ const id = document.getElementById('edit-q-id').value;
+ const q = questions.find(item => item.id === id); if (!q) return;
+ q.subject = document.getElementById('edit-q-subject').value;
+ q.unit = document.getElementById('edit-q-unit').value.trim();
+ q.tag = document.getElementById('edit-q-tag').value.trim();
+ q.difficulty = parseInt(document.getElementById('edit-q-diff').value, 10) || 1;
+ q.question = normalizeMathText(document.getElementById('edit-q-text').value);
+ q.explanation = normalizeMathText(document.getElementById('edit-q-explanation').value);
+ q.options = [0, 1, 2, 3].map(i => normalizeMathText(document.getElementById(`edit-q-opt-${i}`).value));
+ q.answer = parseInt(document.querySelector('input[name="edit-q-answer"]:checked')?.value || "0", 10);
+ q.thinkingOptions = [0, 1, 2, 3].map(i => normalizeMathText(document.getElementById(`edit-q-think-opt-${i}`).value.trim()));
+ const thChecked = document.querySelector('input[name="edit-q-thinking-answer"]:checked');
+ q.thinkingAnswer = thChecked ? parseInt(thChecked.value, 10) : null;
+ q.thinkingReason = document.getElementById('edit-q-think-reason').value.trim();
+ q.figureImage = currentEditingFigureImage;
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ closeEditQuestionModal(); refreshAllTaxonomyUI(); showToast("問題を更新しました");
+ }
+ function deleteQuestion(id) {
+ showConfirm("問題の削除", "この問題を削除しますか？", () => {
+ questions = questions.filter(q => q.id !== id);
+ selectedAdminQuestionIds.delete(id);
+ localStorage.setItem('math_app_questions', JSON.stringify(questions));
+ refreshAllTaxonomyUI(); showToast("削除しました");
+ });
+ }
+
+ function updateEditFigurePreviewUI() {
+ const wrap = document.getElementById('edit-figure-preview-wrapper'), img = document.getElementById('edit-figure-preview-img'), empty = document.getElementById('edit-figure-empty-msg'), clearBtn = document.getElementById('edit-clear-figure-btn');
+ if (currentEditingFigureImage) { img.src = currentEditingFigureImage; wrap.classList.remove('hidden'); empty.classList.add('hidden'); clearBtn.classList.remove('hidden'); }
+ else { img.src = ''; wrap.classList.add('hidden'); empty.classList.remove('hidden'); clearBtn.classList.add('hidden'); }
+ }
+ function clearEditedFigure() { currentEditingFigureImage = null; updateEditFigurePreviewUI(); }
+ function handleEditFigureFileUpload(e) {
+ const f = e.target.files?.[0]; if (!f) return;
+ const r = new FileReader(); r.onload = async (ev) => { currentEditingFigureImage = await compressImageDataUrl(ev.target.result); updateEditFigurePreviewUI(); }; r.readAsDataURL(f);
+ }
+ function initEditModalPasteListener() {
+ document.addEventListener('paste', async (e) => {
+ if (document.getElementById('edit-question-modal').classList.contains('hidden')) return;
+ const items = e.clipboardData?.items || [];
+ for (let i = 0; i < items.length; i++) {
+ if (items[i].type.startsWith('image/')) {
+ const r = new FileReader(); r.onload = async (ev) => { currentEditingFigureImage = await compressImageDataUrl(ev.target.result); updateEditFigurePreviewUI(); }; r.readAsDataURL(items[i].getAsFile());
+ break;
+ }
+ }
+ });
+ }
+ function openFigureCropModal() { document.getElementById('figure-crop-modal').classList.remove('hidden'); }
+ function closeFigureCropModal() { document.getElementById('figure-crop-modal').classList.add('hidden'); }
+ function initCropCanvasEvents() {}
+ function handleCropExtraFileUpload() {}
+ function loadCropPageImage() {}
+ function applyCroppedFigure() { closeFigureCropModal(); }
+
+ // =========================================================================
+ // ナビゲーション・モーダル・トースト
+ // =========================================================================
+
+ function switchTab(viewId) {
+ document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+ document.getElementById(viewId).classList.remove('hidden');
+ document.querySelectorAll('.tab-btn').forEach(btn => {
+ btn.className = "tab-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center space-x-2";
+ });
+ const activeMap = { 'student-view': 'tab-student-btn', 'analytics-view': 'tab-analytics-btn', 'admin-view': 'tab-admin-btn' };
+ const activeBtn = document.getElementById(activeMap[viewId]);
+ if (activeBtn) activeBtn.className = "tab-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow";
+ if (viewId === 'analytics-view') updateAnalyticsView();
+ }
+
+ function toggleStudentInfoVisibility() {
+ const modeEl = document.getElementById('quiz-mode-select');
+ const mode = modeEl ? modeEl.value : 'MOCK_EXAM';
+ const studentBox = document.getElementById('student-info-box');
+ const retryBox = document.getElementById('retry-config-box');
+ const mockBox = document.getElementById('mock-exam-config-box');
+ if (studentBox) studentBox.classList.toggle('hidden', !(mode === 'TEST_10' || mode === 'THINKING_CHECK'));
+ if (retryBox) retryBox.classList.toggle('hidden', mode !== 'RETRY');
+ if (mockBox) mockBox.classList.toggle('hidden', mode !== 'MOCK_EXAM');
+ }
+
+ function onSubjectChange() { updateUnitSelectOptions(); updateTagSelectOptions(); }
+ function updateUnitSelectOptions() {
+ const subjectEl = document.getElementById('quiz-subject-select');
+ const selectUnit = document.getElementById('quiz-unit-select');
+ if (!subjectEl || !selectUnit) return;
+ const subject = subjectEl.value;
+ const filtered = subject === 'ALL' ? questions : questions.filter(q => q.subject === subject);
+ const units = [...new Set(filtered.map(q => q.unit).filter(Boolean))];
+ selectUnit.innerHTML = '<option value="ALL">すべての単元</option>';
+ units.forEach(u => { const opt = document.createElement('option'); opt.value = u; opt.textContent = u; selectUnit.appendChild(opt); });
+ }
+ function updateTagSelectOptions() {
+ const selectTag = document.getElementById('quiz-tag-select');
+ if (!selectTag) return;
+ const tags = [...new Set(questions.map(q => q.tag || q.lessonTag).filter(Boolean))];
+ selectTag.innerHTML = '<option value="ALL">指定なし (全問題)</option>';
+ tags.forEach(t => { const opt = document.createElement('option'); opt.value = t; opt.textContent = t; selectTag.appendChild(opt); });
+ }
+
+ function openGasCodeModal() {
+ document.getElementById('gas-script-content').textContent = GAS_TEMPLATE_CODE;
+ document.getElementById('gas-code-modal').classList.remove('hidden');
+ }
+ function closeGasCodeModal() { document.getElementById('gas-code-modal').classList.add('hidden'); }
+ function copyGasScriptText() {
+ const text = document.getElementById('gas-script-content').textContent;
+ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+ showToast("GASコードをクリップボードにコピーしました！");
+ }
+ function showErrorModal(msg) { document.getElementById('modal-error-content').textContent = msg; document.getElementById('error-modal').classList.remove('hidden'); }
+ function closeErrorModal() { document.getElementById('error-modal').classList.add('hidden'); }
+
+ let toastTimer;
+ function showToast(msg, isError = false) {
+ const toast = document.getElementById('toast'), icon = document.getElementById('toast-icon'), textEl = document.getElementById('toast-msg');
+ textEl.textContent = msg;
+ icon.className = isError ? "fa-solid fa-circle-exclamation text-rose-400" : "fa-solid fa-circle-check text-indigo-400";
+ toast.classList.remove('translate-y-20', 'opacity-0');
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3500);
+ }
+ </script>
+</body>
+</html>
