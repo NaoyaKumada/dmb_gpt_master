@@ -298,14 +298,8 @@
               <p id="result-meta-text" class="text-xs text-slate-400 mt-0.5"></p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <a id="result-note-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow flex items-center space-x-1.5">
-                <i class="fa-solid fa-book-open"></i><span>詳しい解説はこちら（note）</span>
-              </a>
               <button type="button" onclick="downloadResultCsv()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700">
                 <i class="fa-solid fa-file-csv mr-1"></i>CSV保存
-              </button>
-              <button type="button" onclick="backToSetup()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-xl">
-                模試選択へ戻る
               </button>
             </div>
           </div>
@@ -381,6 +375,16 @@
                 事後アンケートを送信する
               </button>
             </div>
+          </div>
+
+          <!-- 結果画面下部アクションボタン（解説リンク・模試選択へ戻る） -->
+          <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 pt-2">
+            <a id="result-note-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow flex items-center space-x-1.5">
+              <i class="fa-solid fa-book-open"></i><span>詳しい解説はこちら（note）</span>
+            </a>
+            <button type="button" onclick="backToSetup()" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-xl shadow">
+              模試選択へ戻る
+            </button>
           </div>
         </div>
       </div>
@@ -1194,7 +1198,23 @@ function jsonOut(obj) {
       window.addEventListener('resize', resizeScratchpadPreservingContent);
       // 編集モーダル内での画像貼り付け対応
       document.addEventListener('paste', handleGlobalPasteForEditModal);
+      // 起動時に1回自動でシートから模試設定と問題を取得
+      autoSyncOnStartup();
     };
+
+    async function autoSyncOnStartup() {
+      const gasUrl = (document.getElementById('gas-url-input')?.value || localStorage.getItem('math_app_gas_url') || DEFAULT_GAS_URL).trim();
+      if (!gasUrl) return;
+      try {
+        await Promise.all([
+          syncMockConfigsFromCloud(true),
+          syncQuestionsFromCloud(true)
+        ]);
+        showToast("✓ シートから最新の模試設定・問題を取得しました");
+      } catch (e) {
+        console.warn("起動時の自動取得に失敗しました:", e);
+      }
+    }
 
     function loadLocalState() {
       try {
@@ -2258,11 +2278,11 @@ function jsonOut(obj) {
       `).join('');
     }
 
-    async function syncMockConfigsFromCloud() {
+    async function syncMockConfigsFromCloud(silent = false) {
       const gasUrl = (document.getElementById('gas-url-input').value || DEFAULT_GAS_URL).trim();
-      if (!gasUrl) return showToast("GAS URLを設定してください", true);
+      if (!gasUrl) return silent ? null : showToast("GAS URLを設定してください", true);
       try {
-        showToast("模試設定をシートから取得中...");
+        if (!silent) showToast("模試設定をシートから取得中...");
         const res = await fetch(`${gasUrl}?action=get_mock_configs`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -2272,11 +2292,14 @@ function jsonOut(obj) {
           renderMockConfigs();
           refreshMockExamSelectDropdown();
           refreshCloudStatsMockDropdown();
-          showToast(`✓ 模試設定を ${mockConfigs.length} 件取得しました`);
+          if (!silent) showToast(`✓ 模試設定を ${mockConfigs.length} 件取得しました`);
         } else {
           throw new Error(data.message || "取得形式エラー");
         }
-      } catch (e) { showErrorModal("模試設定の取得エラー:\n" + e.message); }
+      } catch (e) {
+        if (silent) console.warn("模試設定の自動取得エラー:", e);
+        else showErrorModal("模試設定の取得エラー:\n" + e.message);
+      }
     }
 
     async function uploadMockConfigsToCloud() {
@@ -2318,22 +2341,25 @@ function jsonOut(obj) {
       showToast("GASコードをコピーしました");
     }
 
-    async function syncQuestionsFromCloud() {
+    async function syncQuestionsFromCloud(silent = false) {
       const gasUrl = (document.getElementById('gas-url-input').value || DEFAULT_GAS_URL).trim();
-      if (!gasUrl) return showToast("GAS URLを設定してください", true);
+      if (!gasUrl) return silent ? null : showToast("GAS URLを設定してください", true);
       try {
-        showToast("シートから問題を取得中...");
+        if (!silent) showToast("シートから問題を取得中...");
         const res = await fetch(`${gasUrl}?action=get_questions`);
         const data = await res.json();
         if (data.status === "ok" && Array.isArray(data.questions)) {
           questions = data.questions.map(normalizeQuestion);
           saveQuestionsLocal();
           refreshAllTaxonomyUI();
-          showToast(`✓ ${questions.length} 問を取得しました`);
+          if (!silent) showToast(`✓ ${questions.length} 問を取得しました`);
         } else {
           throw new Error(data.message || "取得形式エラー");
         }
-      } catch (e) { showErrorModal("取得エラー:\n" + e.message); }
+      } catch (e) {
+        if (silent) console.warn("問題の自動取得エラー:", e);
+        else showErrorModal("取得エラー:\n" + e.message);
+      }
     }
 
     async function uploadQuestionsToCloud() {
